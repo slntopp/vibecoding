@@ -22,7 +22,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   ROOT, KIND_ORDER, VibeError, loadModules, loadProfiles, selection, paramsFor,
-  plannedFiles, pluginsFor, fragments, gitRev, catalog, lint
+  plannedFiles, pluginsFor, recommendsFor, fragments, gitRev, catalog, lint
 } from '../lib/vibe.mjs'
 
 const USAGE = fs.readFileSync(new URL(import.meta.url), 'utf8')
@@ -135,6 +135,11 @@ function cmdPlan (args, apply) {
   const skills = [...new Set(ids.flatMap(id => mods[id].skills ?? []))].sort()
   console.log('\nskills:  ' + (skills.join(', ') || 'none'))
   console.log('plugins: ' + pluginsFor(ids, mods).join(', '))
+  const recs = recommendsFor(ids, mods)
+  if (recs.length) {
+    console.log('\nrecommended from elsewhere:')
+    for (const r of recs) console.log(`  ${pad(r.skill, 16)} ${r.install}`)
+  }
 
   if (write) {
     const man = path.join(target, '.vibecoding', 'manifest.json')

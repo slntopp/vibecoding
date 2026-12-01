@@ -28,6 +28,7 @@ modules/<id>/
 | `files` | list | See below. |
 | `agents` | path | The AGENTS.md fragment. |
 | `skills` | list of `plugin:skill` | Skills the module makes useful. Bootstrap enables their plugins in `.claude/settings.json`. |
+| `recommends` | list of `{skill, source, install, why}` | Skills published elsewhere that fit the module. Shown by `vibe plan` and the website; never installed automatically. |
 
 ### files
 

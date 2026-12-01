@@ -37,6 +37,8 @@ Run `vibe lint .`, then check each row and mark **ok**, **thin** or **missing**,
 | CI | PR title check; grouped Dependabot; PR template asking what was checked |
 | Skills | repeated workflows as skills; the same skill copied into several repos (diff them: copies drift); generic ones that a vibecoding skill already covers |
 | Secrets | account IDs, tokens and personal home-directory paths in committed docs (grep for long hex strings and absolute home paths) |
+| Security | when the last security review ran and where its findings went; for a deeper pass, recommend Cloudflare's `security-audit` skill (`npx skills add cloudflare/security-audit-skill`) |
+| Cost | for billed-by-usage platforms: the allowance, the cycle, and a dashboard of what spends it (`vibe-ops:query-budget`) |
 | Memory | for Claude Code users: `~/.claude/projects/*/memory/*.md` rules that appear in several projects belong in the working agreement |
 
 For a multi-repo product, run it per repo and add: is there an org repo with a map of repos; does each repo point at it.

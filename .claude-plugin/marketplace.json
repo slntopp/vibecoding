@@ -15,7 +15,7 @@
     {
       "name": "vibe-ops",
       "source": "./plugins/vibe-ops",
-      "description": "RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, migrations behind switches, and investigating from telemetry (Grafana via gcx or MCP).",
+      "description": "RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, migrations behind switches, investigating from telemetry (Grafana via gcx or MCP), and keeping query and request costs down.",
       "category": "development"
     },
     {

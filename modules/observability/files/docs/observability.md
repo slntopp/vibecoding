@@ -44,6 +44,14 @@ Some data lives where Grafana has no datasource: a D1 or KV store, an internal d
 
 Logs and traces from Workers: export them to Grafana Cloud's OTLP endpoint where the platform supports an OpenTelemetry destination; otherwise a Tail Worker that forwards batches to Loki.
 
+## What we pay for
+
+| Billed unit | Included per cycle | Price past it | Cycle | Dashboard |
+|---|---|---|---|---|
+| | | | | |
+
+Usage this cycle, projected to its end, is the number to watch. The queries or endpoints that spend most of it are listed on the dashboard; `vibe-ops:query-budget` is how to bring one down.
+
 ## Dashboards
 
 Dashboards are code in [`dashboards/`](../dashboards/README.md). What each one answers and which source each panel reads is in that README.

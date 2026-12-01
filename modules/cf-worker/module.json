@@ -1,14 +1,26 @@
 {
   "id": "cf-worker",
   "title": "Cloudflare Workers service",
-  "summary": "A backend on Workers with D1, Durable Objects, R2 and Workflows: wrangler hygiene, long jobs as Workflows, deploys by branch, and what to keep out of committed docs.",
+  "summary": "A backend on Workers with D1, Durable Objects, R2 and Workflows: wrangler hygiene, long jobs as Workflows, deploys by branch, and queries kept off full table scans, because D1 bills rows read.",
   "kind": "stack",
-  "fits": ["backend", "web"],
-  "layouts": ["single", "monorepo", "multi-repo"],
-  "requires": ["core"],
-  "plugin": "vibecoding",
+  "fits": [
+    "backend",
+    "web"
+  ],
+  "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+  ],
+  "requires": [
+    "core"
+  ],
+  "plugin": "vibe-ops",
   "params": [],
   "files": [],
   "agents": "agents.md",
-  "skills": []
+  "skills": [
+    "vibe-ops:query-budget",
+    "vibe-ops:investigate"
+  ]
 }

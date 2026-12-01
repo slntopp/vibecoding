@@ -58,5 +58,6 @@ Files that already exist are not overwritten; proposals land in `.vibecoding/pro
 
 - `vibe lint .` must pass.
 - `.claude/settings.json` registers the marketplace and enables the plugins these modules use. Tell the user teammates install them with `/plugin install <name>@vibecoding` (Claude Code) or `npx skills add slntopp/vibecoding` (other agents).
+- `vibe plan` lists **recommended skills from elsewhere** (e.g. Cloudflare's security-audit). Offer each with its install command; do not install without a yes.
 - The working agreement is user-level. Offer, do not force: `vibe apply --modules working-agreement --user --set ram_gb=…`.
 - Do not commit unless asked. If asked: one branch, one commit, one PR, titled by the repo's convention.

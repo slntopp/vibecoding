@@ -62,5 +62,13 @@
   "skills": [
     "vibecoding:audit",
     "vibecoding:adopt"
+  ],
+  "recommends": [
+    {
+      "skill": "security-audit",
+      "source": "cloudflare/security-audit-skill",
+      "install": "npx skills add cloudflare/security-audit-skill",
+      "why": "Cloudflare's source-first security review: findings must cross a real trust boundary and come with evidence, a safe reproduction and the smallest fix. Run it on any repo that serves users."
+    }
   ]
 }

@@ -47,10 +47,19 @@ Profiles bundle them: `minimal`, `skip-app`, `web-app`, `worker-service`, `go-se
 Skills, by plugin:
 
 - **vibecoding**: `bootstrap`, `adopt`, `audit`
-- **vibe-ops**: `rfc`, `runbook`, `incident`, `handover`, `migration`, `investigate`
+- **vibe-ops**: `rfc`, `runbook`, `incident`, `handover`, `migration`, `investigate`, `query-budget`
 - **vibe-design**: `design`, `design-qa`, `artboard`, `catalog`
 - **vibe-mobile**: `skip-landmines`, `store-screenshots`, `release`
 - **vibe-housekeeping**: `clear-caches`, `dependabot-rollup`, `pr-consolidate`
+
+## Skills from elsewhere we recommend
+
+| Skill | Install | Why |
+|---|---|---|
+| Cloudflare's **security-audit** | `npx skills add cloudflare/security-audit-skill` | A source-first, defensive security review: a finding has to cross a real trust boundary and comes with evidence, a safe reproduction and the smallest fix. The best security skill I have used. |
+| Grafana's **gcx** skills | `gcx agent skills install` | Debugging from metrics, logs and traces; alerts, SLOs and dashboards as code. |
+
+Modules list these under `recommends`; `vibe plan` and the website show them.
 
 ## The ideas
 
