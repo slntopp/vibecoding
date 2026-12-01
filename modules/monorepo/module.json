@@ -1,0 +1,19 @@
+{
+  "id": "monorepo",
+  "title": "Monorepo areas",
+  "summary": "One short AGENTS.md per area (web, api, app…) that an agent reads only when it works there, so the root file stays an index.",
+  "kind": "layout",
+  "fits": ["any"],
+  "layouts": ["monorepo"],
+  "requires": ["core"],
+  "plugin": "vibecoding",
+  "params": [
+    {"id": "areas", "ask": "Area folders, comma-separated", "default": "web,api"}
+  ],
+  "files": [
+    {"from": "files/AREA_AGENTS.md", "to": "{{area}}/AGENTS.md", "each": "areas"},
+    {"from": "files/AREA_CLAUDE.md", "to": "{{area}}/CLAUDE.md", "each": "areas"}
+  ],
+  "agents": "agents.md",
+  "skills": []
+}

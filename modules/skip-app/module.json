@@ -1,0 +1,14 @@
+{
+  "id": "skip-app",
+  "title": "Skip app (SwiftUI on iOS and Android)",
+  "summary": "Rules for a SwiftUI app that Skip also ships to Android: the traps that compile on iOS and fail on Android, how to check API availability, rendering Android without an emulator, and one heavy build at a time.",
+  "kind": "stack",
+  "fits": ["mobile"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-mobile",
+  "params": [],
+  "files": [],
+  "agents": "agents.md",
+  "skills": ["vibe-mobile:skip-landmines", "vibe-mobile:store-screenshots", "vibe-mobile:release"]
+}

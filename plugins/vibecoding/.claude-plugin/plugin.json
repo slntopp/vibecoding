@@ -1,0 +1,8 @@
+{
+  "name": "vibecoding",
+  "description": "Make a repo ready for coding agents: bootstrap it from modules (AGENTS.md as a short rulebook, ops docs, design system, stack rules, CI), adopt an existing repo whose agent docs have sprawled, and audit any repo against the modules.",
+  "version": "0.1.0",
+  "author": {"name": "slntopp"},
+  "homepage": "https://github.com/slntopp/vibecoding",
+  "license": "MIT"
+}

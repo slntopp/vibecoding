@@ -1,0 +1,61 @@
+{
+  "id": "migration",
+  "title": "Migration playbook (strangler, soak, shadow, cutover)",
+  "summary": "Rewriting a service or moving it to a new runtime while it keeps serving: a plan with measured reasons, units that move through four states behind switches, gates that are numbers, a parity rule for changes made mid-migration, and a status board updated in every PR.",
+  "kind": "practice",
+  "fits": [
+    "backend",
+    "infra"
+  ],
+  "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+  ],
+  "requires": [
+    "core",
+    "ops-docs"
+  ],
+  "plugin": "vibe-ops",
+  "params": [
+    {
+      "id": "docs_root",
+      "ask": "Where docs live",
+      "default": "docs"
+    },
+    {
+      "id": "old",
+      "ask": "Name of the system being replaced",
+      "default": "legacy"
+    },
+    {
+      "id": "new",
+      "ask": "Name of its replacement",
+      "default": "v2"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/plan.md",
+      "to": "{{docs_root}}/roadmaps/{{new}}-migration.md"
+    },
+    {
+      "from": "files/guides/migration-status.md",
+      "to": "{{docs_root}}/guides/migration-status.md"
+    },
+    {
+      "from": "files/guides/parity.md",
+      "to": "{{docs_root}}/guides/parity.md"
+    },
+    {
+      "from": "files/.github/pull_request_template.md",
+      "to": ".github/pull_request_template.md",
+      "append": true
+    }
+  ],
+  "agents": "agents.md",
+  "skills": [
+    "vibe-ops:migration",
+    "vibe-ops:runbook"
+  ]
+}

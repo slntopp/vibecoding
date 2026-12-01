@@ -1,0 +1,14 @@
+{
+  "id": "go-service",
+  "title": "Go service on Kubernetes",
+  "summary": "A Go backend deployed by Helm and Argo: bounded local builds, a record-and-replay loop against production-shaped data, flags in chart values, and checking the image build after merge.",
+  "kind": "stack",
+  "fits": ["backend"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibecoding",
+  "params": [],
+  "files": [],
+  "agents": "agents.md",
+  "skills": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "org-repo",
+  "title": "Org repo (multi-repo hub)",
+  "summary": "For a product split across many repos: one repo that holds the map of all repos, the roadmaps, RFCs, runbooks and incidents that span them, and the issues that feed the project board.",
+  "kind": "layout",
+  "fits": ["any"],
+  "layouts": ["multi-repo"],
+  "role": "org",
+  "requires": ["core", "ops-docs"],
+  "plugin": "vibe-ops",
+  "params": [
+    {"id": "org", "ask": "GitHub org", "default": "my-org"},
+    {"id": "docs_root", "ask": "Where docs live (the org repo keeps them at the root)", "default": "."}
+  ],
+  "files": [
+    {"from": "files/REPOS.md", "to": "REPOS.md"},
+    {"from": "files/README.md", "to": "README.md"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-ops:rfc", "vibe-ops:incident"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "vibe-mobile",
+  "description": "Mobile apps with agents: Skip (SwiftUI on Android) landmines, store screenshots per store and language, and releases driven by tags.",
+  "version": "0.1.0",
+  "author": {"name": "slntopp"},
+  "homepage": "https://github.com/slntopp/vibecoding",
+  "license": "MIT"
+}

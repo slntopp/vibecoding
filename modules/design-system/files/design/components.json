@@ -1,0 +1,26 @@
+{
+  "$description": "The component registry. Every reusable component has an entry; the catalog is generated from it. Agents search it before building anything.",
+  "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "status": "stable",
+      "category": "actions",
+      "purpose": "Starts an action.",
+      "use_when": "The action is the main thing someone can do here, or one of two or three.",
+      "not_when": "It navigates somewhere (use a link), or there are more than three actions (use a menu).",
+      "variants": ["primary", "secondary", "destructive"],
+      "states": ["default", "pressed", "disabled", "loading"],
+      "tokens": ["color.accent", "radius.m", "size.target-min", "type.body"],
+      "a11y": "Label always present; loading state announced; disabled state explains why nearby.",
+      "code": {"web": "app/components/ui/Button.vue", "swiftui": "Sources/App/DesignSystem/Buttons.swift"},
+      "stories": [
+        {"id": "primary", "props": {"variant": "primary", "label": "Save changes"}},
+        {"id": "loading", "props": {"variant": "primary", "label": "Saving", "loading": true}},
+        {"id": "long-label", "props": {"variant": "secondary", "label": "Weiterleitung an alle Mitglieder des Teams"}}
+      ],
+      "replaces": [],
+      "deprecated_by": null
+    }
+  ]
+}

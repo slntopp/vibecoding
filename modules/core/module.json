@@ -1,0 +1,66 @@
+{
+  "id": "core",
+  "title": "Agent-ready core",
+  "summary": "AGENTS.md as a short index and rulebook, CLAUDE.md importing it, a status page, and a size budget that keeps both small.",
+  "kind": "core",
+  "fits": [
+    "any"
+  ],
+  "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+  ],
+  "requires": [],
+  "plugin": "vibecoding",
+  "params": [
+    {
+      "id": "project_name",
+      "ask": "Project name",
+      "default": "{{dir_name}}"
+    },
+    {
+      "id": "pitch",
+      "ask": "One sentence: what it is and who it is for",
+      "default": "TODO: what this is, who it is for, how it talks."
+    },
+    {
+      "id": "docs_root",
+      "ask": "Where docs live",
+      "default": "docs"
+    },
+    {
+      "id": "agents_budget",
+      "ask": "Line budget for AGENTS.md",
+      "default": "250"
+    }
+  ],
+  "files": [
+    {
+      "from": "files/AGENTS.md",
+      "to": "AGENTS.md",
+      "compose": true
+    },
+    {
+      "from": "files/CLAUDE.md",
+      "to": "CLAUDE.md"
+    },
+    {
+      "from": "files/docs/status.md",
+      "to": "{{docs_root}}/status.md"
+    },
+    {
+      "from": "files/docs/decisions.md",
+      "to": "{{docs_root}}/decisions.md"
+    },
+    {
+      "from": "(generated)",
+      "to": ".claude/settings.json",
+      "compose": "settings"
+    }
+  ],
+  "skills": [
+    "vibecoding:audit",
+    "vibecoding:adopt"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "member-repo",
+  "title": "Member repo (part of a multi-repo product)",
+  "summary": "Points a repo's agents at the org repo, so cross-repo decisions, runbooks and incidents are read from one place instead of copied.",
+  "kind": "layout",
+  "fits": ["any"],
+  "layouts": ["multi-repo"],
+  "role": "member",
+  "requires": ["core"],
+  "plugin": "vibecoding",
+  "params": [
+    {"id": "org", "ask": "GitHub org", "default": "my-org"},
+    {"id": "org_repo", "ask": "Name of the org repo", "default": "organization"}
+  ],
+  "files": [],
+  "agents": "agents.md",
+  "skills": []
+}

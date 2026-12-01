@@ -1,0 +1,26 @@
+{
+  "id": "design-system",
+  "title": "Design system, catalog and artboards",
+  "summary": "Principles the agent pushes back with, tokens in one file, a component registry, a catalog that renders every component outside the app, and a path from an artboard drawn with an agent to code that uses only what exists.",
+  "kind": "design",
+  "fits": ["web", "mobile"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-design",
+  "params": [
+    {"id": "design_root", "ask": "Where the design system's docs live", "default": "design"},
+    {"id": "stack", "ask": "UI stack (web, swiftui, skip, compose, flutter)", "default": "web"},
+    {"id": "annotation", "ask": "Comment tag for design decisions in code", "default": "design"}
+  ],
+  "files": [
+    {"from": "files/design/README.md", "to": "{{design_root}}/README.md"},
+    {"from": "files/design/principles.md", "to": "{{design_root}}/principles.md"},
+    {"from": "files/design/heuristics.md", "to": "{{design_root}}/heuristics.md"},
+    {"from": "files/design/tokens.json", "to": "{{design_root}}/tokens.json"},
+    {"from": "files/design/components.json", "to": "{{design_root}}/components.json"},
+    {"from": "files/design/artboards/README.md", "to": "{{design_root}}/artboards/README.md"},
+    {"from": "files/design/catalog/README.md", "to": "{{design_root}}/catalog/README.md"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-design:design", "vibe-design:design-qa", "vibe-design:artboard", "vibe-design:catalog"]
+}

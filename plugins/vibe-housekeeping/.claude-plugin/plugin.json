@@ -1,0 +1,8 @@
+{
+  "name": "vibe-housekeeping",
+  "description": "Chores agents keep being asked for: reclaim disk from build caches, roll up Dependabot PRs into one, squash a stack of PRs into a few reviewable ones.",
+  "version": "0.1.0",
+  "author": {"name": "slntopp"},
+  "homepage": "https://github.com/slntopp/vibecoding",
+  "license": "MIT"
+}

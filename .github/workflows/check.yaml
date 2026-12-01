@@ -1,0 +1,40 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: JSON parses
+        run: |
+          for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" > /dev/null || { echo "bad JSON: $f"; exit 1; }; done
+      - name: Every profile applies, twice, and lints
+        run: |
+          for p in $(python3 -c "import json;print(' '.join(p['id'] for p in json.load(open('profiles/profiles.json'))['profiles']))"); do
+            t=$(mktemp -d)
+            bin/vibe apply --profile "$p" --target "$t" > /dev/null
+            out=$(bin/vibe apply --profile "$p" --target "$t")
+            if echo "$out" | grep -qE '^  [+~] '; then echo "$p: second apply wrote files"; echo "$out"; exit 1; fi
+            bin/vibe lint "$t"
+          done
+      - name: catalog.json is current
+        run: |
+          bin/vibe catalog --out /tmp/catalog.json
+          python3 - <<'PY'
+          import json
+          a = json.load(open('catalog.json')); b = json.load(open('/tmp/catalog.json'))
+          for d in (a, b):
+              d.pop('version', None); d.pop('generated', None)
+          assert a == b, 'catalog.json is stale: run bin/vibe catalog'
+          PY
+      - name: No private details in templates
+        run: |
+          ! grep -rnE '/Users/|[0-9a-f]{32}' modules plugins --include='*.md' --include='*.json'

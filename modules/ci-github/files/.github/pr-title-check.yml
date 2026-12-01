@@ -1,0 +1,9 @@
+rules:
+  emoji:
+    enabled: true
+  conventional:
+    enabled: true
+    extra_types: [ build, ci, style, revert ]
+  format: any
+ai:
+  enabled: false

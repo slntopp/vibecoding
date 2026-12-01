@@ -1,0 +1,20 @@
+{
+  "id": "nuxt-web",
+  "title": "Web app that non-developers change through an agent",
+  "summary": "A web front end where content and copy changes come from people who are not developers, working through an agent: safety rails, how to ask, and a by-hand page check.",
+  "kind": "stack",
+  "fits": ["web"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-design",
+  "params": [
+    {"id": "docs_root", "ask": "Where docs live", "default": "docs"},
+    {"id": "dev_url", "ask": "Local dev URL", "default": "http://localhost:3000"}
+  ],
+  "files": [
+    {"from": "files/docs/working-with-ai.md", "to": "{{docs_root}}/working-with-ai.md"},
+    {"from": "files/docs/checking-a-page.md", "to": "{{docs_root}}/checking-a-page.md"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-design:design", "vibe-design:design-qa"]
+}

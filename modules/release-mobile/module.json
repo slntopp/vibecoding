@@ -1,0 +1,16 @@
+{
+  "id": "release-mobile",
+  "title": "Mobile release by tag",
+  "summary": "A version tag starts the release: Actions checks it, the platform's cloud build signs it, beta testers get it. No store keys in CI. RELEASE.md says the three things you will actually do.",
+  "kind": "practice",
+  "fits": ["mobile"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-mobile",
+  "params": [],
+  "files": [
+    {"from": "files/RELEASE.md", "to": "RELEASE.md"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-mobile:release", "vibe-mobile:store-screenshots"]
+}

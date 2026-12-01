@@ -1,0 +1,8 @@
+{
+  "name": "vibe-design",
+  "description": "A design system an agent can use: build and uplift UI from tokens and a component registry, review it, draw artboards and translate them to code, and bootstrap a catalog that renders every component outside the app.",
+  "version": "0.1.0",
+  "author": {"name": "slntopp"},
+  "homepage": "https://github.com/slntopp/vibecoding",
+  "license": "MIT"
+}

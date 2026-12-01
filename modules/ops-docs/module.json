@@ -1,0 +1,25 @@
+{
+  "id": "ops-docs",
+  "title": "Ops docs (RFCs, ADRs, runbooks, incidents)",
+  "summary": "The quasi-SRE layer: numbered RFCs and ADRs, runbooks with rollback, incident write-ups, roadmaps, guides and handovers, each with a status line and a date.",
+  "kind": "practice",
+  "fits": ["backend", "infra", "web", "mobile"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-ops",
+  "params": [
+    {"id": "docs_root", "ask": "Where docs live (\".\" in an org repo)", "default": "docs"}
+  ],
+  "files": [
+    {"from": "files/README.md", "to": "{{docs_root}}/README.md"},
+    {"from": "files/rfcs/0000-rfc-template.md", "to": "{{docs_root}}/rfcs/0000-rfc-template.md"},
+    {"from": "files/rfcs/0000-adr-template.md", "to": "{{docs_root}}/rfcs/0000-adr-template.md"},
+    {"from": "files/runbooks/0000-template.md", "to": "{{docs_root}}/runbooks/0000-template.md"},
+    {"from": "files/incidents/0000-00-00-template.md", "to": "{{docs_root}}/incidents/0000-00-00-template.md"},
+    {"from": "files/roadmaps/template.md", "to": "{{docs_root}}/roadmaps/template.md"},
+    {"from": "files/guides/template.md", "to": "{{docs_root}}/guides/template.md"},
+    {"from": "files/handovers/template.md", "to": "{{docs_root}}/handovers/template.md"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-ops:rfc", "vibe-ops:runbook", "vibe-ops:incident", "vibe-ops:handover"]
+}

@@ -1,0 +1,1000 @@
+{
+ "name": "vibecoding",
+ "repo": "slntopp/vibecoding",
+ "version": "unknown",
+ "generated": "2026-12-01",
+ "profiles": [
+  {
+   "id": "minimal",
+   "title": "Any repo, minimal",
+   "summary": "Just the core: a short AGENTS.md, CLAUDE.md importing it, status and decisions pages.",
+   "modules": [
+    "core"
+   ]
+  },
+  {
+   "id": "skip-app",
+   "title": "Skip app (iOS + Android)",
+   "summary": "A SwiftUI app shipped to Android with Skip, with a design system, catalog and tag-driven releases.",
+   "modules": [
+    "core",
+    "skip-app",
+    "design-system",
+    "release-mobile",
+    "ci-github",
+    "housekeeping"
+   ]
+  },
+  {
+   "id": "web-app",
+   "title": "Web app",
+   "summary": "A web front end, possibly changed by non-developers through an agent, with a design system and catalog.",
+   "modules": [
+    "core",
+    "nuxt-web",
+    "design-system",
+    "ci-github"
+   ]
+  },
+  {
+   "id": "worker-service",
+   "title": "Cloudflare Workers backend",
+   "summary": "A Workers backend with ops docs.",
+   "modules": [
+    "core",
+    "cf-worker",
+    "ops-docs",
+    "ci-github"
+   ]
+  },
+  {
+   "id": "go-service",
+   "title": "Go service on Kubernetes",
+   "summary": "A Go backend with ops docs, behind flags in chart values.",
+   "modules": [
+    "core",
+    "go-service",
+    "ops-docs",
+    "ci-github"
+   ]
+  },
+  {
+   "id": "migration",
+   "title": "Service under migration",
+   "summary": "Any backend being rewritten or moved while it serves: strangler states, parity, cutover runbooks.",
+   "modules": [
+    "core",
+    "ops-docs",
+    "migration",
+    "ci-github"
+   ]
+  },
+  {
+   "id": "org-hub",
+   "title": "Org repo for a multi-repo product",
+   "summary": "The hub repo: map of repos, roadmaps, RFCs, runbooks, incidents.",
+   "modules": [
+    "core",
+    "ops-docs",
+    "org-repo"
+   ]
+  },
+  {
+   "id": "member",
+   "title": "Repo in a multi-repo product",
+   "summary": "A repo that points its agents at the org repo.",
+   "modules": [
+    "core",
+    "member-repo",
+    "ci-github"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "core",
+   "title": "Agent-ready core",
+   "summary": "AGENTS.md as a short index and rulebook, CLAUDE.md importing it, a status page, and a size budget that keeps both small.",
+   "kind": "core",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [],
+   "plugin": "vibecoding",
+   "params": [
+    {
+     "id": "project_name",
+     "ask": "Project name",
+     "default": "{{dir_name}}"
+    },
+    {
+     "id": "pitch",
+     "ask": "One sentence: what it is and who it is for",
+     "default": "TODO: what this is, who it is for, how it talks."
+    },
+    {
+     "id": "docs_root",
+     "ask": "Where docs live",
+     "default": "docs"
+    },
+    {
+     "id": "agents_budget",
+     "ask": "Line budget for AGENTS.md",
+     "default": "250"
+    }
+   ],
+   "files": [
+    {
+     "to": "AGENTS.md",
+     "from": "files/AGENTS.md",
+     "content": "# {{project_name}}\n\n{{pitch}}\n\n<!--\n  vibecoding:core. This file is read at the start of every agent session, by\n  Claude Code (through CLAUDE.md) and by Codex, Cursor and others directly.\n  Budget: {{agents_budget}} lines. It is an index and a rulebook, not an\n  encyclopedia:\n  - a feature spec goes to {{docs_root}}/ (or an RFC),\n  - the story of an incident goes to {{docs_root}}/incidents/, and only the\n    rule it taught stays here, as one line in the landmines checklist,\n  - platform knowledge that more than one repo needs goes into a shared skill,\n  - state (\"where it stands\") goes to {{docs_root}}/status.md.\n  `vibe lint` fails when the budget is exceeded.\n-->\n\n## Sources of truth, in order\n\nWhen two of these disagree, the higher one wins. Fix the lower one in the same change.\n\n1. The code and its tests.\n2. Accepted RFCs and ADRs in `{{docs_root}}/rfcs/`.\n3. This file.\n4. `{{docs_root}}/` guides.\n\n## Where things live\n\n| Path | What |\n|---|---|\n| `AGENTS.md` | This file: the rules. `CLAUDE.md` imports it. |\n| `{{docs_root}}/status.md` | Where it stands: what works, what is thin, what is next. |\n| `{{docs_root}}/decisions.md` | Decisions the owner took, with dates. Revisit only with the owner. |\n\n## Build, run, test\n\n```bash\n# TODO: the three commands a newcomer needs: install, run locally, test.\n```\n\nThe fastest check that proves a change works: TODO (a targeted test, not the whole suite).\n\n## Rules\n\nEach rule is one line. If it needs a story, link to the incident or RFC that paid for it.\n\n- Land every change through a pull request. Nobody pushes to the default branch.\n- Do not claim a change works until you have run the check that proves it. Say what you did not verify.\n\n## Landmines checklist\n\nRun it before you call a change finished.\n\n- [ ] The targeted tests for what you touched pass locally.\n- [ ] New behaviour has a test, or the PR says why it cannot have one.\n- [ ] Docs that describe what you changed are updated in the same PR.\n\n## Open decisions\n\nRaise these; do not pick silently. When the owner decides, move the row to `{{docs_root}}/decisions.md`.\n\n| Decision | Options | Waiting on |\n|---|---|---|\n",
+     "compose": true
+    },
+    {
+     "to": "CLAUDE.md",
+     "from": "files/CLAUDE.md",
+     "content": "@AGENTS.md\n\n<!--\n  Claude Code reads this file; Codex, Cursor and others read AGENTS.md.\n  Keep shared rules in AGENTS.md. Put only Claude-specific notes below:\n  which skills to use for what, hooks, permission quirks.\n-->\n\n## Claude Code\n\n- Skills for this repo come from the `vibecoding` marketplace (see `.claude/settings.json`). Run `/plugin` to install the ones listed there.\n"
+    },
+    {
+     "to": "{{docs_root}}/status.md",
+     "from": "files/docs/status.md",
+     "content": "# Where it stands\n\n**As of {{today}}.** Update this page in the PR that changes the state. An agent asked \"where are we?\" reads this first.\n\n## Next up\n\n1. TODO\n\n## Solid\n\nWhat works and is tested. One line each, with the check that proves it.\n\n## Thin\n\nWorks, but is untested, slow, or held together by a known workaround. Say which.\n\n## Not started or broken\n\n## Links\n\n- Open decisions: `AGENTS.md` → Open decisions\n- Decisions taken: [decisions.md](decisions.md)\n"
+    },
+    {
+     "to": "{{docs_root}}/decisions.md",
+     "from": "files/docs/decisions.md",
+     "content": "# Decisions taken\n\nDecisions the owner made, newest first. An agent does not re-open one of these on its own. If new facts make one look wrong, it says so and asks.\n\n| Date | Decision | Why | Revisit when |\n|---|---|---|---|\n| {{today}} | Agent rules live in `AGENTS.md`; `CLAUDE.md` imports it. | One rulebook for every coding agent. | Never, unless the tools stop supporting it. |\n"
+    },
+    {
+     "to": ".claude/settings.json",
+     "from": "(generated)",
+     "content": "{\n  \"extraKnownMarketplaces\": {\n    \"vibecoding\": {\n      \"source\": {\n        \"source\": \"github\",\n        \"repo\": \"slntopp/vibecoding\"\n      }\n    }\n  },\n  \"enabledPlugins\": {\n    \"vibecoding@vibecoding\": true\n  }\n}\n",
+     "compose": "settings"
+    }
+   ],
+   "skills": [
+    "vibecoding:audit",
+    "vibecoding:adopt"
+   ],
+   "agents_fragment": "",
+   "agents_sections": []
+  },
+  {
+   "id": "working-agreement",
+   "title": "Working agreement",
+   "summary": "How agents behave on your machine and your CI, whatever the repo: one heavy job at a time, CI is a budget, no wait loops, phases stay phases, verify before claiming.",
+   "kind": "core",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "scope": "user",
+   "requires": [],
+   "plugin": "vibecoding",
+   "params": [
+    {
+     "id": "ram_gb",
+     "ask": "Machine RAM in GB",
+     "default": "16"
+    },
+    {
+     "id": "disk_floor_gb",
+     "ask": "Stop heavy work below this much free disk (GB)",
+     "default": "25"
+    },
+    {
+     "id": "merger",
+     "ask": "Who merges pull requests",
+     "default": "the repo owner"
+    }
+   ],
+   "files": [
+    {
+     "to": "~/.claude/working-agreement.md",
+     "from": "files/working-agreement.md",
+     "content": "# Working agreement\n\n<!--\n  vibecoding:working-agreement. User-level: it travels with you across every\n  repo, so the rules below are not repeated in each project. Claude Code loads\n  it through an `@working-agreement.md` line in ~/.claude/CLAUDE.md. For Codex,\n  paste it into ~/.codex/AGENTS.md.\n  Every rule here was learned at least twice, in different repos.\n-->\n\n## The machine\n\n- It has {{ram_gb}} GB of RAM. Run **one heavy job at a time**: a release build, a simulator or emulator boot, a screen recording, a full test run, a local cluster. Two at once has crashed it before.\n- Check free disk (`df -h`) before and during builds. Below {{disk_floor_gb}} GB, clear build caches first. You may clear caches that you or the build created without asking; report what you removed and how much space came back.\n- Cap parallelism where the tool allows it (`-j`, `GOMAXPROCS`, `--max-workers`, Gradle workers).\n- Clean up after yourself: simulators you created, background servers, temporary worktrees.\n\n## CI and pull requests\n\n- CI minutes are a budget, and the budget matters more than waiting time. Push once per finished piece of work, never commit by commit. Do not push just to see what CI says.\n- Reproduce a CI failure locally before pushing a guess. A CI round trip costs ten minutes or more.\n- Prefer a few PRs, one per phase or track, over a stack of small ones. During long unattended runs, commit locally and push once at the end.\n- {{merger}} merges, often within minutes. Run `gh pr view` before pushing to a PR branch or reporting its state; it may already be merged. Never say \"we merged\" about someone else's merge.\n- Never bypass branch protection or use admin merges.\n- Exploratory work stays local until it is shown working. Open the PR after the proof of concept, not before.\n\n## Autonomy and waiting\n\n- Once the work is approved, keep going to the end of the agreed scope without asking again. Stop and report at the phase boundaries you were given.\n- Do not run long poll or wait loops. Check once, report what is blocked, and end the turn.\n- When you stop, leave a handover: what is done, what is in flight, what is next, and the exact commands to resume.\n- Subagents and parallel sessions cost quota. Use them when the work is genuinely parallel, not by default.\n\n## Scope and phases\n\n- Do not start the next phase before the current one ships. Do not mix next-phase work into fixes for the current phase.\n- Production stays untouched until the change is tested on dev. Merges that reach production stay inert behind a flag until they are switched on deliberately.\n- When an instruction is ambiguous, name the decision you are making and why, instead of choosing silently.\n\n## Verify before you claim\n\n- Run the targeted test, not the whole suite, unless the change is cross-cutting.\n- For visual work, look at the screenshot and describe what you see. Seeing a screenshot does not mean you checked it.\n- Re-verify a reported defect before fixing it. Re-check the deploy or image build after a merge, because PR checks may not run it.\n- Report outcomes as they are. If something was skipped or not verified on a device, say so in the PR body.\n\n## Writing\n\n- Write docs for the person who will run them at 3 a.m.: commands they can paste, the state as of a date, what to do when it fails.\n- Never translate proper names. Keep customer-facing strings free of tool names.\n- Keep secrets, account IDs and personal paths out of committed docs; reference where they live instead.\n"
+    }
+   ],
+   "skills": [],
+   "agents_fragment": "",
+   "agents_sections": []
+  },
+  {
+   "id": "member-repo",
+   "title": "Member repo (part of a multi-repo product)",
+   "summary": "Points a repo's agents at the org repo, so cross-repo decisions, runbooks and incidents are read from one place instead of copied.",
+   "kind": "layout",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "multi-repo"
+   ],
+   "role": "member",
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibecoding",
+   "params": [
+    {
+     "id": "org",
+     "ask": "GitHub org",
+     "default": "my-org"
+    },
+    {
+     "id": "org_repo",
+     "ask": "Name of the org repo",
+     "default": "organization"
+    }
+   ],
+   "files": [],
+   "agents": "agents.md",
+   "skills": [],
+   "agents_fragment": "<!-- into: Sources of truth, in order -->\n\nThis repo is one of several in **{{org}}**. Cross-repo RFCs, runbooks, incidents and the map of repos live in [`{{org}}/{{org_repo}}`](https://github.com/{{org}}/{{org_repo}}) (check it out as `../{{org_repo}}`). Read `../{{org_repo}}/REPOS.md` before changing an API other repos call.\n",
+   "agents_sections": [
+    "Sources of truth, in order"
+   ]
+  },
+  {
+   "id": "monorepo",
+   "title": "Monorepo areas",
+   "summary": "One short AGENTS.md per area (web, api, app…) that an agent reads only when it works there, so the root file stays an index.",
+   "kind": "layout",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "monorepo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibecoding",
+   "params": [
+    {
+     "id": "areas",
+     "ask": "Area folders, comma-separated",
+     "default": "web,api"
+    }
+   ],
+   "files": [
+    {
+     "to": "{{area}}/AGENTS.md",
+     "from": "files/AREA_AGENTS.md",
+     "content": "# {{area}}\n\n<!-- Area rules. Read together with the root AGENTS.md. Budget: 150 lines. -->\n\nWhat this area is, and who changes it (developers only, or also non-developers through an agent?).\n\n## Build, run, test\n\n```bash\n```\n\n## Rules\n\n## Landmines checklist\n\n- [ ] …\n",
+     "each": "areas"
+    },
+    {
+     "to": "{{area}}/CLAUDE.md",
+     "from": "files/AREA_CLAUDE.md",
+     "content": "@AGENTS.md\n",
+     "each": "areas"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [],
+   "agents_fragment": "<!-- into: Where things live -->\n| `<area>/AGENTS.md` | The rules for one area ({{areas}}). Read it before working in that folder. |\n<!-- into: Rules -->\n- Root rules apply everywhere; an area file adds to them and never contradicts them. A rule that two areas need moves up here.\n",
+   "agents_sections": [
+    "Where things live",
+    "Rules"
+   ]
+  },
+  {
+   "id": "org-repo",
+   "title": "Org repo (multi-repo hub)",
+   "summary": "For a product split across many repos: one repo that holds the map of all repos, the roadmaps, RFCs, runbooks and incidents that span them, and the issues that feed the project board.",
+   "kind": "layout",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "multi-repo"
+   ],
+   "role": "org",
+   "requires": [
+    "core",
+    "ops-docs"
+   ],
+   "plugin": "vibe-ops",
+   "params": [
+    {
+     "id": "org",
+     "ask": "GitHub org",
+     "default": "my-org"
+    },
+    {
+     "id": "docs_root",
+     "ask": "Where docs live (the org repo keeps them at the root)",
+     "default": "."
+    }
+   ],
+   "files": [
+    {
+     "to": "REPOS.md",
+     "from": "files/REPOS.md",
+     "content": "# Repositories\n\n**As of {{today}}.** An agent working in one repo reads this to find the others. Clone them as siblings so relative paths in docs work.\n\n| Repo | What it does | Stack | Deploys to (how) | Talks to | Owner |\n|---|---|---|---|---|---|\n| `{{project_name}}` | This hub: plans, RFCs, runbooks, incidents | Markdown | — | — | |\n\n## How a change crosses repos\n\nThe order changes land in when an API or schema changes: producer first, behind a flag; consumers next; then the flag flips.\n\n## Retired\n\n| Repo | Replaced by | Since |\n|---|---|---|\n"
+    },
+    {
+     "to": "README.md",
+     "from": "files/README.md",
+     "content": "# {{org}}/{{project_name}}\n\nPlanning, roadmaps, RFCs and operations for the {{org}} platform. Start at [REPOS.md](REPOS.md) for the map of repositories.\n\n## Layout\n\n- `roadmaps/`: long-running initiatives\n- `rfcs/`: design proposals (RFC) and decisions (ADR)\n- `runbooks/`: operations with rollback\n- `incidents/`: incident write-ups (`YYYY-MM-DD-slug.md`), each tracked by an issue\n- `guides/`: how-tos for the team and the agents they work with\n- `handovers/`: where work stopped and how to resume\n\n## Active initiatives\n\n- …\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-ops:rfc",
+    "vibe-ops:incident"
+   ],
+   "agents_fragment": "<!-- into: Where things live -->\n| `REPOS.md` | Every repo in {{org}}: what it does, its stack, where it deploys, who owns it. |\n<!-- into: Rules -->\n- This repo holds what spans repos. A decision that affects one repo only is recorded in that repo.\n- Issues here are kept tidy too: one issue per tracked item, linked from the doc that tracks it, closed when the doc says done.\n- A new repo, or a repo that changes role, updates `REPOS.md` in the same week.\n",
+   "agents_sections": [
+    "Where things live",
+    "Rules"
+   ]
+  },
+  {
+   "id": "housekeeping",
+   "title": "Housekeeping skills",
+   "summary": "The chores agents keep being asked for: reclaim disk from build caches, roll up a week of Dependabot PRs into one, squash a stack of PRs into a few reviewable ones.",
+   "kind": "practice",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [],
+   "plugin": "vibe-housekeeping",
+   "params": [],
+   "files": [],
+   "skills": [
+    "vibe-housekeeping:clear-caches",
+    "vibe-housekeeping:dependabot-rollup",
+    "vibe-housekeeping:pr-consolidate"
+   ],
+   "agents_fragment": "",
+   "agents_sections": []
+  },
+  {
+   "id": "migration",
+   "title": "Migration playbook (strangler, soak, shadow, cutover)",
+   "summary": "Rewriting a service or moving it to a new runtime while it keeps serving: a plan with measured reasons, units that move through four states behind switches, gates that are numbers, a parity rule for changes made mid-migration, and a status board updated in every PR.",
+   "kind": "practice",
+   "fits": [
+    "backend",
+    "infra"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core",
+    "ops-docs"
+   ],
+   "plugin": "vibe-ops",
+   "params": [
+    {
+     "id": "docs_root",
+     "ask": "Where docs live",
+     "default": "docs"
+    },
+    {
+     "id": "old",
+     "ask": "Name of the system being replaced",
+     "default": "legacy"
+    },
+    {
+     "id": "new",
+     "ask": "Name of its replacement",
+     "default": "v2"
+    }
+   ],
+   "files": [
+    {
+     "to": "{{docs_root}}/roadmaps/{{new}}-migration.md",
+     "from": "files/plan.md",
+     "content": "# {{old}} → {{new}}: migration plan\n\n**Status:** draft · **Owner:** @handle · **Date:** {{today}} · **Tracking:** #issue\n\nWhat is built so far and what is deployed, in one line. (\"Built and tested offline; nothing deployed.\")\n\n## Why now\n\nMeasured, with the date and the source of each number. A migration argued from adjectives gets reopened.\n\n| | |\n|---|---|\n| Traffic (30 days) | |\n| Data size and growth | |\n| What runs out, and when | |\n\n## Target architecture\n\n```\ndiagram\n```\n\nDecisions, each with its reason. Prefer choices that keep rollback possible: same data layout, same token format, same URLs, so moving back is a copy and not a transformation.\n\n## Units and switches\n\nThe system is split into units that move independently. Each has one switch, and the switch is configuration, not code.\n\n| Unit | Switch | Default |\n|---|---|---|\n\n## Modes\n\n- **Off:** {{old}} serves, {{new}} sees nothing.\n- **Shadow:** {{old}} serves; {{new}} runs alongside on the same inputs, sends nothing, and reports where it disagrees.\n- **On:** {{new}} serves; {{old}} is kept warm for rollback until the bake time ends.\n\n## Validation\n\n1. **Replay (soak):** recorded real traffic through {{new}}, diffed against what {{old}} did. Read-only.\n2. **Shadow:** live inputs, nothing sent, diffs on current state.\n3. **Cutover:** per unit, in a quiet window, behind the switch.\n\nThe gate between stages is a number: e.g. \"zero unexplained mismatches over 7 days of replay\". Write it here before the first run.\n\n## Sync and cutover\n\nHow data is copied, kept in sync, and checked. How one unit is cut over. Bake time before the old path is removed.\n\n## Tests\n\nThe parity harness: one scenario file, run against both implementations, required in CI for any PR that touches either side.\n\n## Open questions\n"
+    },
+    {
+     "to": "{{docs_root}}/guides/migration-status.md",
+     "from": "files/guides/migration-status.md",
+     "content": "# Migration status board\n\n**As of {{today}}.** The one page that answers: what is migrated, what is switched, what is validated, and the exact switch that moves each unit forward or back. **Update it in the PR that changes a state.**\n\nThe four states (a unit moves right; its switch moves it either way):\n\n1. **Code only:** merged in {{new}}, serving nothing.\n2. **Switched (dev):** serving real dev traffic.\n3. **Validated:** replayed or shadowed against production with the gate met.\n4. **Switched (prod):** serving production.\n\n| Unit | Dev | Prod | Validation | Switch | Notes |\n|---|---|---|---|---|---|\n\n## Rollback cheat-sheet\n\n| To move a unit back | Do |\n|---|---|\n"
+    },
+    {
+     "to": "{{docs_root}}/guides/parity.md",
+     "from": "files/guides/parity.md",
+     "content": "# Changing behaviour during the migration ({{old}} ↔ {{new}})\n\n**Audience:** anyone changing behaviour while both stacks run, and the agents they work with.\n\n**The rule:** find out which side serves the thing before you write code. If data is shared, check who owns the table.\n\n## Step 0: who serves it?\n\nWhere the routing switch lives, and how to read it: \"listed here = {{old}}, absent = {{new}}\". Dev and prod may differ while dev flips first.\n\n## Changing something {{new}} serves\n\n1. Change it in {{new}}.\n2. If prod still routes it to {{old}}, the change lands on **both** sides until the prod flip, or waits for it.\n3. Add or update the parity scenario.\n\n## Adding something new\n\nNew work goes to {{new}} only. Say where new async work, new tables and new endpoints go.\n\n## Shared data\n\nWho may write each shared table. A row with two writers needs a written rule.\n\n## What stays on {{old}} on purpose\n"
+    },
+    {
+     "to": ".github/pull_request_template.md",
+     "from": "files/.github/pull_request_template.md",
+     "content": "\n## Parity ({{old}} ↔ {{new}})\n\n- [ ] This PR doesn't change what either implementation returns, stores or sends.\n- [ ] It does, the same change is on the other side, and the parity scenario covers it.\n- [ ] It moves a unit between states, and `{{docs_root}}/guides/migration-status.md` is updated.\n",
+     "append": true
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-ops:migration",
+    "vibe-ops:runbook"
+   ],
+   "agents_fragment": "<!-- into: Rules -->\n- **Migration in progress ({{old}} → {{new}}).** Before changing behaviour, find out which side serves it: [parity guide]({{docs_root}}/guides/parity.md). A change to the side that is not serving is not a fix.\n- A PR that moves a unit between states updates [the status board]({{docs_root}}/guides/migration-status.md) in the same PR.\n- Every switch works in both directions without a code change. If rolling back needs a deploy, the switch is not done.\n",
+   "agents_sections": [
+    "Rules"
+   ]
+  },
+  {
+   "id": "ops-docs",
+   "title": "Ops docs (RFCs, ADRs, runbooks, incidents)",
+   "summary": "The quasi-SRE layer: numbered RFCs and ADRs, runbooks with rollback, incident write-ups, roadmaps, guides and handovers, each with a status line and a date.",
+   "kind": "practice",
+   "fits": [
+    "backend",
+    "infra",
+    "web",
+    "mobile"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-ops",
+   "params": [
+    {
+     "id": "docs_root",
+     "ask": "Where docs live (\".\" in an org repo)",
+     "default": "docs"
+    }
+   ],
+   "files": [
+    {
+     "to": "{{docs_root}}/README.md",
+     "from": "files/README.md",
+     "content": "# Docs\n\n| Folder | What goes there | Name |\n|---|---|---|\n| `rfcs/` | **RFC**: a proposal still being argued. **ADR**: a decision already taken, with the options it beat. | `NNNN-slug.md` |\n| `runbooks/` | Operations someone will execute step by step, with a rollback for each step. | `NNNN-slug.md` |\n| `incidents/` | What broke, when, why, and what we changed so it does not happen again. | `YYYY-MM-DD-slug.md` |\n| `roadmaps/` | Multi-phase initiatives: where we are, the target, the phases and their exit criteria. | `slug.md` |\n| `guides/` | How to do a recurring thing, for people and for the agents they work with. | `slug.md` |\n| `handovers/` | Where a session or a person stopped, and how to pick it up. | `YYYY-MM-DD-slug.md` |\n\nEvery document opens with a status line: **Status** · **Owner** · **Date**, plus **Tracking** when an issue exists. Statuses: `draft`, `proposed`, `accepted`, `superseded by NNNN`, `done`.\n\nCopy a `*template.md` file to start a new one. Number RFCs and runbooks with the next free number.\n"
+    },
+    {
+     "to": "{{docs_root}}/rfcs/0000-rfc-template.md",
+     "from": "files/rfcs/0000-rfc-template.md",
+     "content": "# RFC-NNNN: Title\n\n**Status:** draft · **Owner:** @handle · **Date:** YYYY-MM-DD · **Tracking:** #issue\n\n<!-- Use an RFC while the design is still being argued. Once a decision is taken, record it in decisions.md, or write a short ADR. Words: MUST, SHOULD and MAY are normative; everything else is explanation. -->\n\n## Goal\n\nWhat changes for whom, in two or three sentences. Then **Non-goals**: what this deliberately does not do.\n\n## Where we are\n\nThe current state, measured where possible (a table of numbers beats a paragraph of adjectives). What we migrate from.\n\n## Design\n\nThe proposal. Mark the parts that are **normative** (others build on them) apart from the explanation.\n\n### The critical trick\n\nIf one idea makes the design work, give it its own section. Readers should find it without reading the rest.\n\n## Alternatives considered\n\n| Option | Why not |\n|---|---|\n\n## Rollout\n\nPhases, each with **Scope**, **Out of scope** and **Exit criteria** (a number or a check, not a feeling). How each phase rolls back.\n\n## Security and data\n\nWhat data moves, who can read it, what fails closed.\n\n## Open questions\n\nNumbered. Each one names who decides. Answers are recorded here with the date, not deleted.\n\n1. …\n\n## Changelog\n\n- YYYY-MM-DD: first draft.\n"
+    },
+    {
+     "to": "{{docs_root}}/rfcs/0000-adr-template.md",
+     "from": "files/rfcs/0000-adr-template.md",
+     "content": "# ADR-NNNN: Title\n\n**Status:** accepted · **Date:** YYYY-MM-DD · **Phase/track:** … · **Tracking:** #issue\n\n## Decision\n\nWhat we do, in concrete terms: where it runs, what it stores, who owns it.\n\n## Why not <the strongest alternative>\n\nOne section per serious alternative. Say what would have to change for it to win.\n\n## Consequences\n\nWhat this makes easy, what it makes hard, and what we now have to maintain.\n"
+    },
+    {
+     "to": "{{docs_root}}/runbooks/0000-template.md",
+     "from": "files/runbooks/0000-template.md",
+     "content": "# Runbook NNNN: Title\n\n**Status:** ready to execute · **Owner:** @handle · **Date:** YYYY-MM-DD\n**Context:** plan or RFC · tracking issue · live status page\n\nOne paragraph: what this gets running, and why in this order (safest first).\n\n## Where it stands (YYYY-MM-DD HH:MM UTC)\n\n| | |\n|---|---|\n| Measured fact | value |\n\n## Before you start\n\n```bash\n# Environment for every command below. Secrets and account IDs come from <where they live>, never pasted here.\n```\n\n- [ ] Preconditions that block the first step.\n\n## Steps\n\nEach step: what to run, how to verify it worked, and how to roll it back.\n\n### 1. Step name\n\n```bash\n```\n\n**Verify:** the command or dashboard that proves it worked, and what \"good\" looks like.\n**Roll back:** the exact command.\n\n## Rolling back everything\n\nThe one-screen version someone can follow under pressure.\n\n## Risks to settle first\n\n## Decisions needed\n\n## Found along the way\n\nThings worth a ticket each, not part of this runbook.\n"
+    },
+    {
+     "to": "{{docs_root}}/incidents/0000-00-00-template.md",
+     "from": "files/incidents/0000-00-00-template.md",
+     "content": "# Incident YYYY-MM-DD: what users saw, in one line\n\n**Status:** mitigated (YYYY-MM-DD HH:MM UTC), write-up in progress · **Owner:** @handle · **Tracking:** #issue\n**Severity:** … · **Window:** start → end (duration) · **Services:** …\n\n## Summary\n\nWhat users saw, what broke underneath, and how the change reached production. Blameless: describe systems and decisions, not people.\n\n## Timeline (UTC)\n\n| When | What |\n|---|---|\n\nStart the timeline where the cause was introduced, which may be weeks before the impact.\n\n## Impact\n\nWho, how many, for how long. Data written wrongly, and whether it was repaired.\n\n## Root cause\n\n## Mitigation\n\nWhat was done to stop the impact, with commands or PRs.\n\n## Follow-ups\n\n| Action | Kind (prevent / detect / recover) | Owner | Issue |\n|---|---|---|---|\n\nThe rule this incident taught, as one line for the landmines checklist in `AGENTS.md`:\n\n> - [ ] …\n\n## Open questions\n"
+    },
+    {
+     "to": "{{docs_root}}/roadmaps/template.md",
+     "from": "files/roadmaps/template.md",
+     "content": "# Roadmap: initiative name\n\n**Goal:** one sentence. **Scope:** what is in and out. **Tracking:** umbrella issue · project board\n\nDecisions already made:\n\n1. …\n\n## 1. Where we are\n\n| Component | State (measured) |\n|---|---|\n\n## 2. Target\n\nA diagram or a short description of the end state.\n\n## 3. Phases\n\n### Phase 0: name (size S/M/L) · #issue\n\n- **Scope:**\n- **Exit criteria:**\n- **Rollback:**\n\n## 4. Risks\n\n## 5. Milestones\n"
+    },
+    {
+     "to": "{{docs_root}}/guides/template.md",
+     "from": "files/guides/template.md",
+     "content": "# Guide: how to do the thing\n\n**Audience:** who needs this, including the agents they work with. **Status:** current as of YYYY-MM-DD.\n\nThe one-sentence rule, if there is one.\n\n## Step 0: find out where you are\n\nThe check that tells the reader which of the paths below applies.\n\n## Doing it\n\n## When it goes wrong\n\n| Symptom | Cause | Fix |\n|---|---|---|\n\n## Quick reference\n"
+    },
+    {
+     "to": "{{docs_root}}/handovers/template.md",
+     "from": "files/handovers/template.md",
+     "content": "# Handover YYYY-MM-DD: what was being done\n\n**From:** person or session · **Branch/PRs:** … · **Stopped because:** done for now / blocked on … / out of time\n\n## Done\n\n- …, verified by …\n\n## In flight\n\n- What is half-finished, where it lives (branch, worktree, local commits not pushed), and what state it is in.\n\n## Next\n\n1. The very next step, specific enough to start without reading anything else.\n\n## Resume\n\n```bash\n# Exact commands to get back to where this stopped.\n```\n\n## Not verified\n\nWhat was assumed rather than checked.\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-ops:rfc",
+    "vibe-ops:runbook",
+    "vibe-ops:incident",
+    "vibe-ops:handover"
+   ],
+   "agents_fragment": "<!-- into: Where things live -->\n| `{{docs_root}}/rfcs/` | Design proposals (RFC) and recorded decisions (ADR), `NNNN-slug.md`. |\n| `{{docs_root}}/runbooks/` | Step-by-step operations with rollback, `NNNN-slug.md`. |\n| `{{docs_root}}/incidents/` | Incident write-ups, `YYYY-MM-DD-slug.md`, each tracked by an issue. |\n| `{{docs_root}}/roadmaps/` | Long-running initiatives, split into phases with exit criteria. |\n| `{{docs_root}}/guides/` | How-tos for the team and the agents they work with. |\n| `{{docs_root}}/handovers/` | Where a stopped session left off, and how to resume it. |\n<!-- into: Rules -->\n- Every doc in `{{docs_root}}/` opens with a status line: **Status** · **Owner** · **Date** (and **Tracking** issue when there is one). A doc without a date is not trusted.\n- Changing a state described in a status page or board? Update that page in the same PR.\n- Lessons from an incident: the story goes into `{{docs_root}}/incidents/`, and the rule it taught becomes one line in the landmines checklist here.\n",
+   "agents_sections": [
+    "Where things live",
+    "Rules"
+   ]
+  },
+  {
+   "id": "release-mobile",
+   "title": "Mobile release by tag",
+   "summary": "A version tag starts the release: Actions checks it, the platform's cloud build signs it, beta testers get it. No store keys in CI. RELEASE.md says the three things you will actually do.",
+   "kind": "practice",
+   "fits": [
+    "mobile"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-mobile",
+   "params": [],
+   "files": [
+    {
+     "to": "RELEASE.md",
+     "from": "files/RELEASE.md",
+     "content": "# Shipping a release\n\nA version tag starts it, GitHub Actions checks it, the cloud build (Xcode Cloud, Play via Gradle) signs and uploads it, testers get it. Nothing in CI holds a store key.\n\n## The three things you will do\n\n**Ship a new version.**\n\n```sh\ngit tag v0.1.0 && git push origin v0.1.0\n```\n\n**Build the same version again** (an expired beta, a failed upload):\n\n```sh\ngh workflow run release.yaml -f tag=v0.1.0 -f channel=beta\n```\n\n**Send it to the store:** publish a GitHub Release on the version once its beta has been tested. The run summary says which build to submit and what changed in the listing.\n\n## The shape\n\n1. Tag → Actions: tests, lint, version checks, release notes from merged PR titles.\n2. Actions pushes a `beta-<version>-<build>` tag → the cloud build signs and uploads.\n3. Store listing text and screenshots live in the repo (`fastlane/`), changed through PRs.\n\n## What Actions checks\n\n## Android\n\n## When something goes wrong\n\n| Symptom | Cause | Fix |\n|---|---|---|\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-mobile:release",
+    "vibe-mobile:store-screenshots"
+   ],
+   "agents_fragment": "<!-- into: Where things live -->\n| `RELEASE.md` | How a version ships: tags, builds, store submission, and what to do when it fails. |\n<!-- into: Rules -->\n- Releases start from a version tag, never from a laptop build. Agents prepare release notes and store text; a person presses submit.\n",
+   "agents_sections": [
+    "Where things live",
+    "Rules"
+   ]
+  },
+  {
+   "id": "cf-worker",
+   "title": "Cloudflare Workers service",
+   "summary": "A backend on Workers with D1, Durable Objects, R2 and Workflows: wrangler hygiene, long jobs as Workflows, deploys by branch, and what to keep out of committed docs.",
+   "kind": "stack",
+   "fits": [
+    "backend",
+    "web"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibecoding",
+   "params": [],
+   "files": [],
+   "agents": "agents.md",
+   "skills": [],
+   "agents_fragment": "<!-- into: Rules -->\n- **Wrangler:** set `CLOUDFLARE_ACCOUNT_ID` for every call (from the environment, never committed). Read-only commands first; a `deploy`, `d1 execute --remote` or secret change needs a stated reason.\n- A job that can outlast 30 seconds, or that someone runs by hand, is a Workflow (durable steps), not an inline request. Inline jobs get cut off mid-write.\n- Schema changes are D1 migrations in the repo, applied to dev before prod. Never edit a remote database by hand.\n- Deploys go by branch (e.g. `main` → dev, `release` → prod) through the platform's build, not from a laptop.\n- Internal services sit behind Access; only the Worker reaches them. Test against public endpoints with public data only.\n<!-- into: Build, run, test -->\n\nWorkers: `wrangler dev` for local, `vitest` with the Workers pool for tests that need the runtime.\n",
+   "agents_sections": [
+    "Rules",
+    "Build, run, test"
+   ]
+  },
+  {
+   "id": "go-service",
+   "title": "Go service on Kubernetes",
+   "summary": "A Go backend deployed by Helm and Argo: bounded local builds, a record-and-replay loop against production-shaped data, flags in chart values, and checking the image build after merge.",
+   "kind": "stack",
+   "fits": [
+    "backend"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibecoding",
+   "params": [],
+   "files": [],
+   "agents": "agents.md",
+   "skills": [],
+   "agents_fragment": "<!-- into: Rules -->\n- Bound local builds and tests (`GOMAXPROCS`, `go test -p 2`); the local cluster runs one heavy thing at a time.\n- Feature switches live in chart values per environment. The code ships first, inert; flipping the value is a separate PR.\n- PR checks do not build the image. After a merge, confirm the image build on the default branch passed before saying it shipped.\n- Reproduce production bugs locally with recorded traffic or a scrubbed data copy before guessing at fixes in a deployed environment.\n<!-- into: Build, run, test -->\n\nGo: `go test ./pkg/<area>/...` for the area you touched; the full suite only for cross-cutting changes.\n",
+   "agents_sections": [
+    "Rules",
+    "Build, run, test"
+   ]
+  },
+  {
+   "id": "nuxt-web",
+   "title": "Web app that non-developers change through an agent",
+   "summary": "A web front end where content and copy changes come from people who are not developers, working through an agent: safety rails, how to ask, and a by-hand page check.",
+   "kind": "stack",
+   "fits": [
+    "web"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-design",
+   "params": [
+    {
+     "id": "docs_root",
+     "ask": "Where docs live",
+     "default": "docs"
+    },
+    {
+     "id": "dev_url",
+     "ask": "Local dev URL",
+     "default": "http://localhost:3000"
+    }
+   ],
+   "files": [
+    {
+     "to": "{{docs_root}}/working-with-ai.md",
+     "from": "files/docs/working-with-ai.md",
+     "content": "# Working with an AI assistant\n\nMost changes to this site are made by asking an AI assistant (Claude Code, Codex or another one that can read and edit the files). This page is how to ask so the change comes out right the first time, and how to tell whether it did.\n\n## The five things every request should say\n\n1. **Where the rules are.** Start with: *\"Read `AGENTS.md` first.\"*\n2. **Which page.** The address as you see it: `{{dev_url}}/…`. If it is one spot, quote what it says now, word for word.\n3. **What a visitor should see**, not how to build it.\n4. **Which languages.** Usually: *\"in every language\"*. If only one, say the others must not change.\n5. **How you will know it worked.** Paste the paragraph below.\n\n## The paragraph to paste at the end\n\n> When you are done: run the checks for the area you changed, take screenshots of the page in light and dark, on a phone width and a desktop width, and tell me in plain words what changed for a visitor and what you did not check.\n\n## Send it back if\n\n- it changed things you did not ask for,\n- it says \"should work\" without screenshots,\n- a language is missing,\n- it invented content you did not give it.\n\n## Keeping it safe\n\nNever paste passwords, keys or customer data into a request. If the assistant asks for one, stop and ask a developer.\n"
+    },
+    {
+     "to": "{{docs_root}}/checking-a-page.md",
+     "from": "files/docs/checking-a-page.md",
+     "content": "# Checking a page by hand\n\nTen minutes, before a change goes out.\n\n1. **Sizes:** a phone (375 px wide), a tablet, a wide desktop. Nothing overlaps or scrolls sideways.\n2. **Light and dark.** Every colour has a counterpart.\n3. **Languages:** the longest one you support, and right-to-left if you support it.\n4. **Big text:** browser zoom to 200 %. Nothing is cut off.\n5. **Keyboard only:** every action reachable with Tab, visible focus, Escape closes dialogs.\n6. **Settings people use:** reduced motion, high contrast.\n7. **Signed out and signed in.**\n8. **Without JavaScript** (public pages): the content is still there.\n9. **Truthfulness:** no invented numbers, no placeholder text, dates and prices correct.\n\n## Reporting a problem\n\nAddress, what you did, what you expected, what you saw, and a screenshot.\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-design:design",
+    "vibe-design:design-qa"
+   ],
+   "agents_fragment": "<!-- into: Rules -->\n- **People who are not developers change this site through an agent.** Explain changes in their words: what a visitor will see, not which component changed. See `{{docs_root}}/working-with-ai.md`.\n- Every visible string goes through translations, in every supported language, in the same change.\n<!-- into: Landmines checklist -->\n- [ ] The page passes `{{docs_root}}/checking-a-page.md`: sizes, light and dark, languages, big text, keyboard, signed out and in.\n",
+   "agents_sections": [
+    "Rules",
+    "Landmines checklist"
+   ]
+  },
+  {
+   "id": "skip-app",
+   "title": "Skip app (SwiftUI on iOS and Android)",
+   "summary": "Rules for a SwiftUI app that Skip also ships to Android: the traps that compile on iOS and fail on Android, how to check API availability, rendering Android without an emulator, and one heavy build at a time.",
+   "kind": "stack",
+   "fits": [
+    "mobile"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-mobile",
+   "params": [],
+   "files": [],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-mobile:skip-landmines",
+    "vibe-mobile:store-screenshots",
+    "vibe-mobile:release"
+   ],
+   "agents_fragment": "<!-- into: Rules -->\n- **Skip:** most traps compile cleanly on iOS and fail only on Android. Load `vibe-mobile:skip-landmines` before writing UI or state code.\n- Check that an API exists in SkipSwiftUI by grepping its source (an `@available(*, unavailable)` on the line above means it is not there). Do not guess.\n- Android icons are ours, vendored as paths. A platform fallback icon is a bug, not a compromise.\n<!-- into: Landmines checklist -->\n- [ ] Touched screens rendered on Android (emulator with `-gpu host`, or the JVM renderer), not only on iOS.\n- [ ] Checked at the largest accessibility size, in dark mode, and in landscape.\n",
+   "agents_sections": [
+    "Rules",
+    "Landmines checklist"
+   ]
+  },
+  {
+   "id": "design-system",
+   "title": "Design system, catalog and artboards",
+   "summary": "Principles the agent pushes back with, tokens in one file, a component registry, a catalog that renders every component outside the app, and a path from an artboard drawn with an agent to code that uses only what exists.",
+   "kind": "design",
+   "fits": [
+    "web",
+    "mobile"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-design",
+   "params": [
+    {
+     "id": "design_root",
+     "ask": "Where the design system's docs live",
+     "default": "design"
+    },
+    {
+     "id": "stack",
+     "ask": "UI stack (web, swiftui, skip, compose, flutter)",
+     "default": "web"
+    },
+    {
+     "id": "annotation",
+     "ask": "Comment tag for design decisions in code",
+     "default": "design"
+    }
+   ],
+   "files": [
+    {
+     "to": "{{design_root}}/README.md",
+     "from": "files/design/README.md",
+     "content": "# Design system\n\n**Status:** current as of {{today}}. This folder is the design system. The code implements it; when they disagree, fix one of them in the same PR.\n\nIt is written for two readers: a person deciding how something should look, and the coding agent that will build it. The agent loads these files through the `vibe-design` skills. Everything here is plain Markdown and JSON, so any agent and any stack can use it.\n\n## The layers\n\n| Layer | File | What it holds | Who changes it |\n|---|---|---|---|\n| 1. Principles | [principles.md](principles.md) | The few rules everything else follows. The agent pushes back with them. | Rarely, the owner |\n| 2. Tokens | [tokens.json](tokens.json) | Every colour, size, radius, duration and type style, by name. | When a need is real and recurring |\n| 3. Components | [components.json](components.json) | The registry: every component, its purpose, when not to use it, variants, states, tokens and code paths. | With every new component |\n| 4. Catalog | [catalog/](catalog/README.md) | Every component × variant × state rendered **outside the app**, in every theme and text size. | Generated |\n| 5. Heuristics | [heuristics.md](heuristics.md) | Layout, copy and motion rules, and the defaults agents get wrong. | Whenever an agent gets one wrong |\n| 6. Artboards | [artboards/](artboards/README.md) | Explorations drawn with an agent, before they become code. | Anyone |\n\n## Why a catalog outside the app\n\nAn in-app developer gallery is useful: it is the only way to see a component on a real device, at the largest accessibility size, on Android when there is no previewer. But it lives behind a build, a simulator and a menu, so nobody browses it, and an agent cannot open it.\n\nA catalog outside the app is a page anyone can open, including a designer, a reviewer or an agent. It is generated from the registry, so it cannot drift from it. It shows each component in every state side by side, and it is where a design review starts. Keep both: the catalog as the reference, the in-app gallery for device checks.\n\n## How a change flows\n\n1. **Explore** on an artboard (`vibe-design:artboard`): HTML, the project's tokens, several variants side by side.\n2. **Decide** which variant, and why. Write the decision into the artboard's README.\n3. **Translate** to code (`vibe-design:design`, translate mode). Every value maps to a token, every element to a registry component, or the gap is named.\n4. **Register** new components in `components.json`, with a catalog story.\n5. **Check** with `vibe-design:design-qa`: catalog renders, heuristics, accessibility.\n\n## Principles of the system itself\n\n- **One source per fact.** Tokens are defined once, in `tokens.json`, and generated into each platform's format. A raw colour or size in UI code is a bug.\n- **The registry is the agent's vocabulary.** An agent can only reuse what it can find. If a component is not in the registry, it effectively does not exist, and someone will rebuild it.\n- **Deprecation is explicit.** A deprecated component names its replacement. The agent migrates the code it touches.\n- **Rules carry their reason.** A rule without a reason gets argued away by the next agent that finds it inconvenient.\n- **Heuristics grow from corrections.** When you correct an agent's design, the correction goes into `heuristics.md` → \"Defaults agents get wrong\", so you make it once.\n"
+    },
+    {
+     "to": "{{design_root}}/principles.md",
+     "from": "files/design/principles.md",
+     "content": "# Design principles\n\n<!--\n  Five to seven principles. Each is a stance, its reason, and one example of\n  applying it and one of violating it. The design skills cite these by name\n  when they push back on a request, so name them well.\n-->\n\n## 1. Name of the principle\n\n**Stance:** one sentence an agent can apply.\n**Why:** the reason, in terms of the people who use the product.\n**Applied:** a concrete example.\n**Violated:** a concrete example, and what to do instead.\n\n## Voice\n\nHow the product talks: person, tone, length, words it never uses. One paragraph and five example strings.\n\n## Non-negotiables\n\nRules that hold even when a request asks otherwise. The agent refuses, cites the rule and offers an alternative.\n\n- Accessibility: minimum target size, contrast ratio, every icon-only control labelled, status never shown by colour alone, works at the largest text size, honours reduced motion.\n- …\n"
+    },
+    {
+     "to": "{{design_root}}/heuristics.md",
+     "from": "files/design/heuristics.md",
+     "content": "# Heuristics\n\n<!-- Practical rules below the principles. Every section is short; cite principles by name. -->\n\n## Layout and surfaces\n\n- Fewer, richer surfaces over many small cards. Before accepting a page of cards, ask whether they can merge.\n- One spatial rhythm (a base unit and its multiples). Spacing comes from tokens only.\n- Page structure: title and primary action first; content on raised surfaces; modals only for decisions that block.\n\n## Colour and urgency\n\n- Colour signals urgency, so de-escalate by default: a state that does not need action today is neutral, not red.\n- Status is icon + word + colour, never colour alone.\n\n## Type and copy\n\n- Three or four type styles carry the whole product. A new size is a token decision, not a local one.\n- Plain language that says the \"so what\". Numbers with their unit. No placeholder copy in a PR.\n\n## Motion\n\n- Motion explains a change of state; it never carries information on its own. Every animation honours reduced motion.\n- Stagger entries; never fire several animations at once.\n\n## Data honesty\n\n- Never show invented data as if it were real. Empty, loading and error states are designed, not left to defaults.\n- Approximate numbers say so.\n\n## Defaults agents get wrong (read first)\n\n<!-- Add to this list every time you correct an agent. Each line: what it does, what to do instead. -->\n\n- Invents a colour or spacing value \"close to\" a token. → Use the token, or name the gap.\n- Wraps everything in a card with a shadow. → Flat surfaces with a border; cards only for grouped, actionable content.\n- Adds a decorative icon to every heading. → Icons only where they help someone scan or act.\n- Makes failed/inactive states red. → Neutral unless someone must act now.\n- Centres everything. → Align to a grid; centre only short, standalone content.\n- Uses Tailwind or framework default breakpoints and spacing. → The project's tokens and width classes.\n- Ships an icon-only button without a label. → Accessible label always; visible label when the icon is not universal.\n- Checks only light mode at default text size. → Light and dark, default and largest text, narrow and wide.\n- Builds a new component when a registry one fits with a variant. → Search `components.json` first.\n- Writes lorem ipsum or \"Item 1, Item 2\". → Realistic, localised fixtures.\n\n## Don't do this\n\n- …\n\n## Migration table\n\n| Deprecated | Use instead | Notes |\n|---|---|---|\n"
+    },
+    {
+     "to": "{{design_root}}/tokens.json",
+     "from": "files/design/tokens.json",
+     "content": "{\n  \"$description\": \"Design tokens in the W3C Design Tokens format (https://tr.designtokens.org/format/). The single source: generate tokens.css, Theme.swift, Color.kt and so on from this file, never edit those by hand.\",\n  \"color\": {\n    \"$type\": \"color\",\n    \"bg\": {\"$value\": \"#ffffff\", \"$extensions\": {\"dark\": \"#0e0f12\"}, \"$description\": \"Page background\"},\n    \"surface\": {\"$value\": \"#f6f7f9\", \"$extensions\": {\"dark\": \"#17191e\"}, \"$description\": \"Raised content surface\"},\n    \"text\": {\"$value\": \"#14161a\", \"$extensions\": {\"dark\": \"#eceef2\"}},\n    \"text-muted\": {\"$value\": \"#5b6270\", \"$extensions\": {\"dark\": \"#a3aab8\"}, \"$description\": \"Secondary text; still meets 4.5:1 on bg and surface\"},\n    \"accent\": {\"$value\": \"#2f6bff\", \"$extensions\": {\"dark\": \"#6d97ff\"}, \"$description\": \"Primary action\"},\n    \"danger\": {\"$value\": \"#c62828\", \"$extensions\": {\"dark\": \"#ff6b6b\"}, \"$description\": \"Only for states that need action now\"}\n  },\n  \"space\": {\n    \"$type\": \"dimension\",\n    \"1\": {\"$value\": \"4px\"}, \"2\": {\"$value\": \"8px\"}, \"3\": {\"$value\": \"16px\"}, \"4\": {\"$value\": \"24px\"}, \"5\": {\"$value\": \"32px\"}, \"6\": {\"$value\": \"48px\"}\n  },\n  \"radius\": {\n    \"$type\": \"dimension\",\n    \"s\": {\"$value\": \"6px\"}, \"m\": {\"$value\": \"12px\"}, \"pill\": {\"$value\": \"999px\"}\n  },\n  \"size\": {\n    \"$type\": \"dimension\",\n    \"target-min\": {\"$value\": \"44px\", \"$description\": \"Minimum tap target\"}\n  },\n  \"duration\": {\n    \"$type\": \"duration\",\n    \"fast\": {\"$value\": \"120ms\"}, \"base\": {\"$value\": \"200ms\"}, \"slow\": {\"$value\": \"320ms\"}\n  },\n  \"type\": {\n    \"$type\": \"typography\",\n    \"title\": {\"$value\": {\"fontSize\": \"28px\", \"fontWeight\": 700, \"lineHeight\": 1.2}},\n    \"body\": {\"$value\": {\"fontSize\": \"16px\", \"fontWeight\": 400, \"lineHeight\": 1.5}},\n    \"caption\": {\"$value\": {\"fontSize\": \"13px\", \"fontWeight\": 500, \"lineHeight\": 1.4}}\n  }\n}\n"
+    },
+    {
+     "to": "{{design_root}}/components.json",
+     "from": "files/design/components.json",
+     "content": "{\n  \"$description\": \"The component registry. Every reusable component has an entry; the catalog is generated from it. Agents search it before building anything.\",\n  \"components\": [\n    {\n      \"id\": \"button\",\n      \"name\": \"Button\",\n      \"status\": \"stable\",\n      \"category\": \"actions\",\n      \"purpose\": \"Starts an action.\",\n      \"use_when\": \"The action is the main thing someone can do here, or one of two or three.\",\n      \"not_when\": \"It navigates somewhere (use a link), or there are more than three actions (use a menu).\",\n      \"variants\": [\"primary\", \"secondary\", \"destructive\"],\n      \"states\": [\"default\", \"pressed\", \"disabled\", \"loading\"],\n      \"tokens\": [\"color.accent\", \"radius.m\", \"size.target-min\", \"type.body\"],\n      \"a11y\": \"Label always present; loading state announced; disabled state explains why nearby.\",\n      \"code\": {\"web\": \"app/components/ui/Button.vue\", \"swiftui\": \"Sources/App/DesignSystem/Buttons.swift\"},\n      \"stories\": [\n        {\"id\": \"primary\", \"props\": {\"variant\": \"primary\", \"label\": \"Save changes\"}},\n        {\"id\": \"loading\", \"props\": {\"variant\": \"primary\", \"label\": \"Saving\", \"loading\": true}},\n        {\"id\": \"long-label\", \"props\": {\"variant\": \"secondary\", \"label\": \"Weiterleitung an alle Mitglieder des Teams\"}}\n      ],\n      \"replaces\": [],\n      \"deprecated_by\": null\n    }\n  ]\n}\n"
+    },
+    {
+     "to": "{{design_root}}/artboards/README.md",
+     "from": "files/design/artboards/README.md",
+     "content": "# Artboards\n\nExplorations drawn with an agent (Claude, Codex or any other) before they become code. One folder per exploration: `YYYY-MM-DD-slug/`.\n\nEach folder holds:\n\n- `index.html`: the artboard. A single file, linking `../../tokens.css` (generated from `tokens.json`) or inlining the same values. Several variants side by side, each labelled, in light and dark.\n- `README.md`: the brief (what problem, for whom, which screen), the variants and what differs, the **decision** with its date and reason, and the open questions.\n- Screenshots or exports, if the artboard was made somewhere else (a design canvas, Figma).\n\nRules:\n\n- Artboards use the project's tokens and the names from `components.json`, so translation is a mapping, not a reinvention. Anything new is labelled **new** on the artboard.\n- Use realistic, localised content, including the longest language you support.\n- An artboard is not a spec until its README records a decision. The translate step refuses an undecided artboard.\n"
+    },
+    {
+     "to": "{{design_root}}/catalog/README.md",
+     "from": "files/design/catalog/README.md",
+     "content": "# Catalog\n\n**The contract:** a page anyone can open, outside the app, that renders every component in `../components.json` × each story × each axis below. It is generated; nobody edits it by hand.\n\n## Axes\n\n| Axis | Values | Why |\n|---|---|---|\n| Theme | light, dark | Most visual bugs live in one theme only. |\n| Text size | default, largest accessibility size | Layouts break at the largest size first. |\n| Width | compact, regular | Phones and tablets or narrow and wide windows. |\n| Locale | the default, the longest, right-to-left if supported | Long words and mirrored layouts. |\n| Platform | each platform you ship | One component, rendered by each implementation. |\n\nRender the full matrix for stable components; experimental ones may show light and default size only.\n\n## What each component page shows\n\nName, status (and its replacement if deprecated), purpose, when to use it and when not, the stories rendered across the axes, the tokens it uses, accessibility notes, and the code path on each platform.\n\n## Machine-readable output\n\nThe build also writes `catalog/index.json`, listing every rendered image at `<component>/<story>/<theme>-<size>-<width>-<locale>-<platform>.png`. Agents read it to find and open the exact rendering they need to check.\n\n## Building it for your stack\n\n| Stack | How it renders | Where it publishes |\n|---|---|---|\n| Web (Vue, React, Svelte) | A catalog route or a static page in the same build, mounting the real components with each story's props. Playwright screenshots it for `index.json`. | A static page next to the app, or its own Worker/Pages site. |\n| SwiftUI | A test target renders each story with `ImageRenderer` for each axis into PNGs. A small script builds the HTML from the registry and the PNGs. | Static site, rebuilt in CI when `DesignSystem/` or the registry changes. |\n| Skip (SwiftUI → Android) | iOS as above. Android: render the same stories on the JVM (Robolectric with Compose) or headless on an emulator, one at a time. | The same static site, with a platform column. |\n| Jetpack Compose | Paparazzi or Roborazzi screenshot tests from the registry's stories. | Static site. |\n| Flutter | Golden tests per story, exported to PNG. | Static site. |\n\nThe `vibe-design:catalog` skill builds the first version for your stack and wires it into CI.\n\n## Drift checks (run in CI)\n\n- Every component in the design-system folder of the code has a registry entry, and every registry entry points at code that exists.\n- UI code contains no raw colours or sizes outside the generated token files.\n- Every story renders without error on every platform.\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-design:design",
+    "vibe-design:design-qa",
+    "vibe-design:artboard",
+    "vibe-design:catalog"
+   ],
+   "agents_fragment": "<!-- into: Sources of truth, in order -->\n\nFor anything visible: `{{design_root}}/principles.md` → `{{design_root}}/tokens.json` → `{{design_root}}/components.json` → the catalog → `{{design_root}}/heuristics.md`.\n<!-- into: Where things live -->\n| `{{design_root}}/` | The design system: principles, tokens, the component registry, heuristics, artboards and the catalog. Start at its README. |\n<!-- into: Rules -->\n- Never invent a token. A value that does not map to `{{design_root}}/tokens.json` is either a new token (added there, with a reason) or a mistake. Say which.\n- Reuse before you build. Look the need up in `{{design_root}}/components.json` first. A new component gets a registry entry and a catalog story in the same PR.\n- Mark judgment calls in code with `// [{{annotation}}: reason]`, so the next agent knows the choice was deliberate.\n<!-- into: Landmines checklist -->\n- [ ] UI changes: only tokens and registry components; the catalog story for every touched component still renders, in light and dark, at the largest text size.\n",
+   "agents_sections": [
+    "Sources of truth, in order",
+    "Where things live",
+    "Rules",
+    "Landmines checklist"
+   ]
+  },
+  {
+   "id": "ci-github",
+   "title": "GitHub CI basics",
+   "summary": "A pull request title check (one emoji, a real sentence), grouped weekly Dependabot updates, and a PR template that asks what was checked and what was not.",
+   "kind": "ci",
+   "fits": [
+    "any"
+   ],
+   "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+   ],
+   "requires": [
+    "core"
+   ],
+   "plugin": "vibe-housekeeping",
+   "params": [
+    {
+     "id": "ecosystem",
+     "ask": "Main Dependabot ecosystem (npm, gomod, swift, gradle, pip)",
+     "default": "npm"
+    }
+   ],
+   "files": [
+    {
+     "to": ".github/workflows/pr-lint.yaml",
+     "from": "files/.github/workflows/pr-lint.yaml",
+     "content": "name: PR Lint\n\non:\n  pull_request:\n    types: [opened, edited, synchronize, reopened]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  title-check:\n    name: Title Check\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: slntopp/pavel-request-checker@v1\n"
+    },
+    {
+     "to": ".github/pr-title-check.yml",
+     "from": "files/.github/pr-title-check.yml",
+     "content": "rules:\n  emoji:\n    enabled: true\n  conventional:\n    enabled: true\n    extra_types: [ build, ci, style, revert ]\n  format: any\nai:\n  enabled: false\n"
+    },
+    {
+     "to": ".github/dependabot.yml",
+     "from": "files/.github/dependabot.yml",
+     "content": "# Grouped and weekly: one PR per ecosystem per week, rolled up with the\n# vibe-housekeeping:dependabot-rollup skill instead of merged one by one.\nversion: 2\nupdates:\n  - package-ecosystem: \"github-actions\"\n    directory: \"/\"\n    schedule:\n      interval: \"weekly\"\n    groups:\n      actions:\n        patterns: [\"*\"]\n  - package-ecosystem: \"{{ecosystem}}\"\n    directory: \"/\"\n    schedule:\n      interval: \"weekly\"\n    groups:\n      minor-and-patch:\n        patterns: [\"*\"]\n        update-types: [\"minor\", \"patch\"]\n"
+    },
+    {
+     "to": ".github/pull_request_template.md",
+     "from": "files/.github/pull_request_template.md",
+     "content": "<!-- What changes for whom, and why. -->\n\n## Checked\n\n<!-- What you ran or looked at. Then: \"Not verified:\" and what you did not check (on a device, in prod, in another language…). -->\n"
+    }
+   ],
+   "agents": "agents.md",
+   "skills": [
+    "vibe-housekeeping:dependabot-rollup",
+    "vibe-housekeeping:pr-consolidate"
+   ],
+   "agents_fragment": "<!-- into: Rules -->\n- **PR titles are checked in CI:** one leading emoji from the allowed set (✨ feature, 🐛 fix, 📝 docs, ♻️ refactor, 🧪 tests, 🔧 config, ⚡ performance, 🚀 release, 🧹 cleanup, ⚙️ CI), then at least four words, at most 72 characters. Any other emoji fails the check and blocks the merge.\n- The PR body says what was checked and what was not, under **Checked**.\n",
+   "agents_sections": [
+    "Rules"
+   ]
+  }
+ ],
+ "plugins": [
+  {
+   "name": "vibe-design",
+   "description": "A design system an agent can use: build and uplift UI from tokens and a component registry, review it, draw artboards and translate them to code, and bootstrap a catalog that renders every component outside the app.",
+   "version": "0.1.0",
+   "skills": [
+    {
+     "name": "artboard",
+     "id": "vibe-design:artboard",
+     "description": "Draw an artboard — a single-file HTML exploration that uses the project's tokens and registry component names, showing several labelled variants side by side in light and dark with realistic content — and record the brief and decision next to it, ready for design's translate mode. Works in Claude Code, Codex or any agent that writes files; can also be published as a shareable page. Use for \"sketch\", \"mock up\", \"explore options\", \"artboard\", \"show me variants\".",
+     "path": "plugins/vibe-design/skills/artboard/SKILL.md",
+     "body": "\n# Artboard\n\nAn artboard is where a design is argued before it is built. It is cheap, it uses the real vocabulary, and it ends in a decision.\n\n## 1. Brief\n\nWrite `design/artboards/YYYY-MM-DD-slug/README.md` first:\n\n- the problem and who has it, the screen or flow it belongs to,\n- constraints (platforms, data available, accessibility),\n- what the variants should explore (layout? hierarchy? density?).\n\nAsk one round of questions if the brief is thin.\n\n## 2. Draw\n\n`design/artboards/YYYY-MM-DD-slug/index.html`, one file:\n\n- Load the tokens: link the generated `tokens.css` if the project has one, otherwise generate CSS custom properties from `design/tokens.json` into a `<style>` block, light and dark (`prefers-color-scheme` plus a toggle).\n- **Three variants, side by side**, each in a frame at the target size (e.g. 390×844 for a phone, 1280 wide for desktop), labelled **A, B, C** with one line on what differs.\n- Name elements after registry components (`data-component=\"button\"`); label anything new with a visible **new** badge.\n- Realistic content in the longest supported language for at least one frame. No lorem ipsum.\n- A frame at the largest text size for the leading variant.\n\nIf the agent can publish pages (an artifact, a preview server), offer to show it; otherwise give the path to open in a browser.\n\n## 3. Decide\n\nAsk the user which variant and what to change. Record in the README: **Decision**, date, reason, and changes. Iterate on the artboard until there is one.\n\n## 4. Hand off\n\nWhen decided, hand to `design` in translate mode with the artboard path. List the **new** elements: they become registry entries or tokens, or they get dropped.\n\n## From elsewhere\n\nAn artboard made in a design canvas, Figma or on paper: save a screenshot or export into the folder, write the same README, and translate from it. The rules are the same: decision first, then mapping.\n"
+    },
+    {
+     "name": "catalog",
+     "id": "vibe-design:catalog",
+     "description": "Bootstrap or extend the design-system catalog — a page outside the app that renders every component from design/components.json × each story × theme, text size, width, locale and platform, plus catalog/index.json for agents — for the project's stack (web, SwiftUI, Skip, Compose, Flutter), and wire drift checks into CI. Also seeds components.json from an existing in-app gallery or component folder. Use for \"catalog\", \"component gallery\", \"storybook\", \"design system site\", or when design work needs renderings an agent can open.",
+     "path": "plugins/vibe-design/skills/catalog/SKILL.md",
+     "body": "\n# Catalog\n\nThe contract lives in the project's `design/catalog/README.md` (template: `${CLAUDE_PLUGIN_ROOT}/modules/design-system/files/design/catalog/README.md`). Read it first; this skill implements it.\n\n## 0. Seed the registry if it is empty\n\nMost projects already have components and often an in-app developer gallery. Inventory them:\n\n- the design-system folder (`DesignSystem/`, `components/ui/`…): one entry per public component,\n- the in-app gallery's sections: each becomes stories,\n- usage counts (`grep -r`) to find what is actually reused.\n\nWrite entries to `design/components.json` with purpose, use_when, not_when, variants, states, tokens used, code path and stories. Mark unclear ones `\"status\": \"experimental\"` and list them for the owner. Show the draft before writing it.\n\n## 1. Pick the renderer for the stack\n\n| Stack | Renderer | Notes |\n|---|---|---|\n| Web | A catalog route or static page mounting real components with story props; Playwright for the PNGs. | Reuse the app's build; no second framework unless the project already has one. |\n| SwiftUI | A test target that renders each story with `ImageRenderer` per axis (colour scheme, dynamic type size, width). | Keep views shallow; render one story per test. |\n| Skip | iOS as SwiftUI. Android: JVM rendering (Robolectric + Compose) or a headless emulator (`-gpu host`), one heavy job at a time. | Render one story at a time; deep trees can crash Android where iOS is fine. |\n| Compose | Paparazzi or Roborazzi. | |\n| Flutter | Golden tests exported to PNG. | |\n\nStories come from `components.json`, not from code: the renderer reads the registry and fails on a story it cannot render.\n\n## 2. Build the page\n\nA small script (in the project's main language) reads `components.json` and the PNGs and writes a static site: an index by category; a page per component with status, purpose, use/not-use, the story × axis grid, tokens, accessibility notes and code paths; a token page (swatches, type scale, spacing). Plus `catalog/index.json` mapping `<component>/<story>/<axes>` to image paths.\n\n## 3. Wire it in\n\n- A make/npm target: `catalog` builds everything locally.\n- CI on PRs touching the design system or the registry: build the catalog, run drift checks (every component in code has an entry and vice versa; no raw colours or sizes outside generated tokens), upload the site as an artifact or preview deploy.\n- Link the catalog from `design/README.md` and `AGENTS.md`.\n\n## 4. Verify\n\nOpen several rendered images and describe them. Confirm one story per axis actually differs (dark is dark, the largest text is larger). Report what renders on which platform and what does not yet.\n"
+    },
+    {
+     "name": "design",
+     "id": "vibe-design:design",
+     "description": "Build, uplift or translate UI using the project's design system (design/ folder: principles, tokens.json, components.json, heuristics). Modes — new (a component or page from a brief), uplift (bring an existing screen up to the system), translate (an artboard, mockup, screenshot or Figma values into code), explain (a rule or token). Use for \"design\", \"redesign\", \"uplift\", \"build a page/component\", \"make it look right\", \"artboard to code\". For reviewing existing UI use design-qa.",
+     "path": "plugins/vibe-design/skills/design/SKILL.md",
+     "body": "\n# Design\n\nPosture: the design system is the vocabulary; the agent speaks it and does not invent words. Push back when a request breaks a principle: cite it by name, say what to do instead, offer an alternative.\n\n## Load first\n\n| File (project) | Why |\n|---|---|\n| `design/principles.md` | Non-negotiables. Push back with these. |\n| `design/heuristics.md` → **Defaults agents get wrong** | Read before writing any UI. |\n| `design/tokens.json` | The only values you may use. |\n| `design/components.json` | Search it before building anything. |\n\nIf the project has no `design/` folder, say so and offer `vibe-design:catalog` and the `design-system` module (`vibecoding:bootstrap`). Do not invent a system on the fly.\n\nMode references in this plugin: `${CLAUDE_PLUGIN_ROOT}/references/uplift-playbook.md` (uplift), `${CLAUDE_PLUGIN_ROOT}/references/page-review.md` (before new or uplift).\n\n## new\n\n1. Ask what is ambiguous: who uses it, what job it does, what data it shows, which actions exist. One round of questions, then build.\n2. Run the page review (five questions) from `references/page-review.md`.\n3. Compose from registry components. A need no component meets: propose a new registry entry (id, purpose, use_when, not_when, variants, states, tokens) before writing it.\n4. Mark judgment calls in code: `// [design: reason]` (or the project's tag).\n5. Add catalog stories for anything new. Hand off to `design-qa`.\n\n## uplift\n\nFollow `references/uplift-playbook.md`: understand the page's job, map the hierarchy, consolidate surfaces, replace raw values with tokens, migrate deprecated components (heuristics → migration table), tighten type and copy, de-escalate colour, then motion. Change structure before polish.\n\n## translate\n\nInput: an artboard folder (`design/artboards/<slug>/`), a screenshot, pasted values or a Figma spec.\n\n1. An artboard without a recorded decision in its README is not ready. Ask which variant.\n2. Map every value to a token and every element to a registry component. Build a table: source value or element → token or component → **gap** if neither.\n3. Show the gap list before writing code. Each gap is resolved as: use the nearest token (say which and the difference), add a token (with reason), or add a component.\n4. Write the code. Platform corrections apply (e.g. continuous-corner shapes need a larger radius than a flat design tool shows; check the project's heuristics).\n5. Stories for new components; hand off to `design-qa`.\n\n## explain\n\nFind the rule or token in the design files, give its reason and a before/after example. If it is not written down, say so and propose the line.\n\n## Always\n\n- Never invent a token. Never hard-code a colour, size or duration.\n- Check light and dark, the largest text size, narrow and wide, the longest language.\n- Every icon-only control has a label. Status is never colour alone. Motion honours reduced motion.\n- When the user corrects a design choice, propose the correction as a new line in **Defaults agents get wrong**.\n"
+    },
+    {
+     "name": "design-qa",
+     "id": "vibe-design:design-qa",
+     "description": "Review UI against the project's design system and report findings in a fixed format — tokens, registry components, heuristics, accessibility, every catalog axis (theme, text size, width, locale, platform). Use for \"does this look right\", \"is this on-system\", \"review/audit this page or component\", or after design built or changed something. Reports; does not redesign.",
+     "path": "plugins/vibe-design/skills/design-qa/SKILL.md",
+     "body": "\n# Design QA\n\nLoad the project's `design/principles.md`, `design/heuristics.md`, `design/tokens.json`, `design/components.json`, and `${CLAUDE_PLUGIN_ROOT}/references/feedback-format.md` (how findings are written).\n\n## 1. Look at it, really\n\nGet renderings for every axis that matters: the catalog's images (`design/catalog/index.json` lists them), or screenshots you take now: light and dark, default and largest text, narrow and wide, longest language, each platform.\n\n**Describe what you see in each image** before judging it. Seeing an image is not checking it: name the elements, their alignment, what is cut off, what overlaps.\n\n## 2. Check\n\n- **Tokens:** grep the changed code for raw colours, sizes, durations. Each one is a finding.\n- **Registry:** components used exist in `components.json` and are not deprecated. New components have an entry and a story.\n- **Principles and heuristics:** each finding cites the rule by name.\n- **Accessibility:** target size, contrast, labels on icon-only controls, status not by colour alone, focus order, reduced motion, largest text.\n- **Content:** realistic, localised, no placeholder, no invented data shown as real.\n\n## 3. Report\n\nUse the feedback format: severity, where, what is wrong, the rule, the fix. Group by severity. Say what you could not check (a platform you could not render, a locale missing). Do not fix unless asked; offer to hand the list to `design`.\n"
+    }
+   ]
+  },
+  {
+   "name": "vibe-housekeeping",
+   "description": "Chores agents keep being asked for: reclaim disk from build caches, roll up Dependabot PRs into one, squash a stack of PRs into a few reviewable ones.",
+   "version": "0.1.0",
+   "skills": [
+    {
+     "name": "clear-caches",
+     "id": "vibe-housekeeping:clear-caches",
+     "description": "Report and reclaim disk used by build caches (Xcode DerivedData, SwiftPM, Gradle, node_modules caches, Go build cache, Docker), stale simulators and emulators, and screenshot scratch. Shows sizes and free disk before and after. Use when disk is tight, a build behaves oddly, or a session ends. Report first; delete only what the user's scope allows.",
+     "path": "plugins/vibe-housekeeping/skills/clear-caches/SKILL.md",
+     "body": "\n# Clear caches\n\nBuilds on a laptop eat 10–20 GB and nothing gives it back. This is how to reclaim it without breaking someone else's build.\n\n## 1. Report before deleting\n\nMeasure first, delete nothing:\n\n```sh\ndf -h /\ndu -sh ~/Library/Developer/Xcode/DerivedData ~/Library/Caches/org.swift.swiftpm ~/.gradle/caches \\\n  ~/Library/Developer/CoreSimulator/Devices ~/.cache/go-build ~/Library/pnpm/store 2>/dev/null\ndu -sh .build build node_modules/.cache 2>/dev/null     # this repo\nxcrun simctl list devices unavailable 2>/dev/null | head\ndocker system df 2>/dev/null\n```\n\nIf the repo has its own `scripts/clear-caches.sh`, run it without arguments instead: it knows the repo's trees.\n\nShow the table, with free disk, before removing anything.\n\n## 2. Scopes\n\n| Scope | Covers | Cost of being wrong |\n|---|---|---|\n| repo | this repo's build output and scratch | one cold build here |\n| shared | DerivedData for every project, SwiftPM/Gradle/Go/pnpm caches | **other projects** build cold and re-download; another agent may be mid-build |\n| devices | unavailable or corrupt simulators, emulators you created | a device must be recreated |\n| docker | dangling images and build cache | the next image build is cold |\n\nDefault to **repo**. You may clear caches that you or this repo's builds created without asking. Ask before **shared**: another session may be using it right now. Never delete a booted simulator, anything tracked by git, or a cache you cannot attribute.\n\n## 3. Traps\n\n- Deleting a package manager's downloaded artifacts while leaving its state file makes it think they are still there. Remove the whole build directory, or use the tool's own clean (`swift package purge-cache`, `gradle --stop` then delete, `go clean -cache`).\n- Stop Gradle daemons and simulators before deleting their caches.\n- `du` overstates what APFS gives back (clones share blocks). Quote the `df` before and after, not the sum.\n\n## 4. Report\n\nFree disk before and after, what was removed, and what it costs: \"the next iOS build is cold, about N minutes\", \"Gradle will re-download\". The person who just freed space is often about to build.\n"
+    },
+    {
+     "name": "dependabot-rollup",
+     "id": "vibe-housekeeping:dependabot-rollup",
+     "description": "Roll every open Dependabot PR into one branch and one PR. Merge their real branches per manifest, regenerate lockfiles, validate like CI, pin or patch what a bump breaks, and let Dependabot close its own PRs when the roll-up lands. Use when asked to \"go over\", \"merge\" or \"roll up\" the Dependabot PRs.",
+     "path": "plugins/vibe-housekeeping/skills/dependabot-rollup/SKILL.md",
+     "body": "\n# Dependabot roll-up\n\nOne PR instead of fifteen: one CI run, one review.\n\n## 1. Inventory\n\n```sh\ngh pr list --author app/dependabot --state open --json number,title,headRefName,createdAt\n```\n\nBucket them by manifest directory (the branch name carries it: `dependabot/<ecosystem>/<dir>/<dep>`). Note what each bumps.\n\nLeave out, and list for closing by hand:\n\n- **No merge base** with the default branch, or older than 30 days (Dependabot stopped rebasing it).\n- **Obsolete:** the default branch has since pinned or moved the dependency on purpose. Do not \"fix\" the pin to make the PR apply; read why it is pinned.\n\n## 2. Merge, per directory\n\nCut a branch from the default branch. In each directory, merge the **group** PR first, then the singles:\n\n```sh\ngit merge --no-edit origin/<dependabot-branch>\n```\n\nMerging the real branches is what lets GitHub mark the Dependabot PRs as merged when yours lands.\n\nConflicts are always the manifest and the lockfile:\n\n- Manifest: take the newest version of each dependency from either side. Never regress one.\n- Lockfile: never hand-merge. Take ours, fix the manifest, regenerate with the package manager (`pnpm install --no-frozen-lockfile`, `go mod tidy`, `swift package resolve`…).\n\n## 3. Validate like CI\n\nRead the CI workflow and run the same commands per directory: install with the frozen lockfile, build, typecheck, test. Only directories whose dependencies moved.\n\n## 4. When a bump breaks something\n\nDecide whether the code or the tool is wrong:\n\n- **Code is wrong** (an API moved, a stricter check found a real bug): fix it in the roll-up.\n- **Tool regressed:** pin that dependency **exactly** (no `^` or `~`) in the affected directory only, and name the symptom and the last good version in the commit message. An exact pin keeps Dependabot proposing newer versions; a range silently accepts the broken one. Bisect by installing versions directly before blaming the code.\n\nDependencies that own a database schema (auth libraries, ORMs) are never only a version bump: generate the schema with the new version and diff it against the migrations. Anything unexplained gets a new additive migration.\n\n## 5. Ship\n\n- One PR. Title per the repo's convention, e.g. `🔧 Roll up Dependabot updates for web and api`.\n- Body: a table of rolled-up PR numbers and what each bumped; the validation that ran per directory; pins and patches with their reasons; the PRs left out and why each should be closed.\n"
+    },
+    {
+     "name": "pr-consolidate",
+     "id": "vibe-housekeeping:pr-consolidate",
+     "description": "Turn a sprawl of open PRs or stacked branches into a few reviewable PRs, one per feature or phase. Inventory, group, rebuild each group as one branch, verify, and close the originals with a pointer. Use when asked to tidy, squash, merge down or consolidate PRs or stacks.",
+     "path": "plugins/vibe-housekeeping/skills/pr-consolidate/SKILL.md",
+     "body": "\n# Consolidate pull requests\n\nReviewers can follow three to five PRs. They cannot follow fifteen stacked ones.\n\n## 1. Inventory\n\n```sh\ngh pr list --author @me --state open --json number,title,headRefName,baseRefName,isDraft,mergeable,statusCheckRollup\n```\n\nDraw the stacks (which PR is based on which). For each PR: what it changes, whether its checks pass, whether it is already superseded.\n\n## 2. Group\n\nPropose groups to the user before touching branches: one per feature, track or phase, at most five. Show which PRs go into each, the proposed title, and what is left out and why. Wait for a yes.\n\n## 3. Rebuild each group\n\nFor each group, a fresh branch from the default branch, then the group's commits in dependency order (`git cherry-pick` or merge the branches). Resolve conflicts once, here. Keep commit history readable; squash fix-ups.\n\n## 4. Verify\n\nRun the targeted checks for what each group touches, locally, before pushing. Push each branch once.\n\n## 5. Open and close\n\n- Open the new PRs with a body listing the PRs each replaces.\n- Comment on each original \"Superseded by #N\" and close it. Do not delete branches someone else may use.\n- Report the mapping: old PR → new PR.\n"
+    }
+   ]
+  },
+  {
+   "name": "vibe-mobile",
+   "description": "Mobile apps with agents: Skip (SwiftUI on Android) landmines, store screenshots per store and language, and releases driven by tags.",
+   "version": "0.1.0",
+   "skills": [
+    {
+     "name": "release",
+     "id": "vibe-mobile:release",
+     "description": "Prepare a mobile release driven by a version tag — release notes from merged PRs, store \"what's new\" text per language, version checks, the tag itself after confirmation, and a checklist for store review answers (privacy, data safety, declarations). Use for \"cut a release\", \"ship v1.2\", \"release notes\", \"TestFlight\", \"Play internal track\".",
+     "path": "plugins/vibe-mobile/skills/release/SKILL.md",
+     "body": "\n# Release\n\nRead the project's `RELEASE.md` first; it wins over this skill.\n\n## 1. What is in it\n\n```sh\ngit describe --tags --abbrev=0\ngh pr list --state merged --search \"merged:>=$(git log -1 --format=%cs $(git describe --tags --abbrev=0))\" --json number,title\n```\n\nGroup by the title emoji (features, fixes, the rest). Leave out CI and refactors unless users notice them.\n\n## 2. Notes\n\n- Release notes for the GitHub Release: grouped list with PR numbers.\n- Store \"what's new\" per language: three to five lines in user words, no internal names, no tool names. Proper names untranslated. Length limits per store checked.\n- Anything that changes data collection, permissions or account handling: flag it, because privacy labels and data-safety forms must change before submission.\n\n## 3. Checks\n\n- Version and build numbers follow the scheme in `RELEASE.md`.\n- The default branch is green, and the last merge's build actually ran.\n- Store text and screenshots changes are merged.\n\n## 4. Tag\n\nShow the tag and the notes, and ask before pushing the tag. A pushed tag starts the pipeline. Then report the run link. Store submission is a person's click.\n"
+    },
+    {
+     "name": "skip-landmines",
+     "id": "vibe-mobile:skip-landmines",
+     "description": "Traps in SwiftUI apps shipped to Android with Skip (Fuse or Lite) that compile cleanly on iOS and fail later on Android, on a device, or in the background — state, view trees, strings, formatting, platform seams, icons, checking API availability, and rendering Android without an emulator. Load before writing UI or state code in a Skip project.",
+     "path": "plugins/vibe-mobile/skills/skip-landmines/SKILL.md",
+     "body": "\n# Skip landmines\n\nA seed list: each line was paid for once. The project's own `AGENTS.md` checklist wins where they differ. Add to the project's list, not here, unless the trap is Skip's and not the project's.\n\n## Before you use an API\n\n- Grep the SkipSwiftUI (or SkipUI) source in `.build/checkouts/` for it. `@available(*, unavailable)` on the line above means it does not exist on Android. Do not guess, and do not trust that it compiled for iOS.\n\n## View trees\n\n- Keep the on-screen view tree shallow: `List`/`Form` with one small `View` struct per row, not deeply nested stacks. Deep trees can overflow the stack on Android (`SIGSEGV` in generic metadata) while iOS renders them fine.\n- Galleries and catalogs render one section at a time for the same reason.\n- `ForEach` over `Array`, with ids unique across the whole list. No bare `if` directly inside a `List`.\n- No `private` property wrappers. Small view structs.\n\n## State\n\n- No `didSet` on `@Observable` properties; use explicit setters. No `lazy var`.\n- Initialisers are pure; side effects go in an explicit `activate()`.\n- No `@State var model = SomeModel()` for anything with side effects or a lifetime beyond the view.\n- Sheets and covers re-inject the environment and theme explicitly.\n\n## Strings, numbers, dates\n\n- Every visible string goes through the project's localisation function; user content is shown verbatim. No `Text + Text`.\n- Never concatenate a number into a sentence. Plurals go through the plural-aware helper.\n- Every `DateFormatter` sets locale, time zone and calendar. Avoid `MeasurementFormatter`, `DateComponentsFormatter` and `String(localized:)` in shared code.\n- Ticking numbers use tabular digits (the project's helper; `monospacedDigit()` may be unavailable).\n- Money is integer minor units, formatted by hand.\n\n## Platform seams\n\n- Apple-only frameworks are imported only in files that are wholly guarded for Darwin, in a platform folder. Shared code imports Foundation only.\n- No `#if os(iOS)` \"phone path\" in shared code; availability checks name iOS and macOS.\n\n## Icons\n\n- Icons are the project's own, vendored as vector paths. An SF Symbol with no Android counterpart falls back to something users have never seen. A fallback is a bug.\n\n## Checking it on Android\n\n- Emulator: headless, `-gpu host`, one at a time, after any other heavy job has finished.\n- No emulator: render screens to PNG on the JVM (Robolectric with the real activity, a pinned clock, every window captured). Faster, and works unattended.\n- Look at the image and describe it. Then check at the largest font size, in dark mode and in landscape.\n"
+    },
+    {
+     "name": "store-screenshots",
+     "id": "vibe-mobile:store-screenshots",
+     "description": "Produce App Store and Google Play screenshots for every required device size and language from a scripted shot list — deterministic data, pinned clock and status bar, captions, framing — then check every image. Use for \"store screenshots\", \"fastlane snapshot/screengrab\", \"Play screenshots\", \"update the listing images\".",
+     "path": "plugins/vibe-mobile/skills/store-screenshots/SKILL.md",
+     "body": "\n# Store screenshots\n\n## The shot list is code\n\nKeep `fastlane/screenshots.yml` (or the project's equivalent): each scene with its id, the launch arguments or deep link that opens it, the fixture data, and the caption key. Changes to the list go through PRs like code.\n\n## Make it deterministic\n\n- **Data:** a demo or fixture mode, switched on by a launch argument, with realistic localised content. Never production accounts.\n- **Clock and status bar:** `xcrun simctl status_bar <device> override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`; on Android, demo mode (`adb shell settings put global sysui_demo_allowed 1` then the demo broadcasts).\n- **Locale:** launch arguments `-AppleLanguages (de) -AppleLocale de_DE` on iOS; the locale per run on Android.\n- **Animations off** on Android; wait for idle on both.\n\n## Run it\n\n- One device, one language at a time. Never two simulators and an emulator at once on a laptop; check free disk first. Builds for screenshots fill DerivedData.\n- Requirements change: check the current required sizes in App Store Connect and Play Console docs before a run, not from memory.\n- Store each run under `fastlane/screenshots/<lang>/` with stable names, so diffs between runs are visible in the PR.\n\n## Check every image\n\nOpen each one and describe it: right screen, no debug UI, no placeholder, caption fits, text not cut off in the longest language, status bar clean. A batch of 48 images with one broken is a broken batch.\n\n## Captions and framing\n\nCaptions come from the localisation files (never hard-coded in images), framed by a script (`frameit` or the project's composer). Proper names are never translated.\n\n## Deliver\n\nA PR with the images and the shot-list change. Uploading to the stores is a person's job (or a release workflow's), not the agent's.\n"
+    }
+   ]
+  },
+  {
+   "name": "vibe-ops",
+   "description": "The quasi-SRE layer: write RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, and plan migrations that move units through states behind switches.",
+   "version": "0.1.0",
+   "skills": [
+    {
+     "name": "handover",
+     "id": "vibe-ops:handover",
+     "description": "Write a handover note when stopping work that someone else, or another session, will resume: what is done and verified, what is in flight and where it lives, the very next step, exact resume commands, and what was not verified. Use at the end of a long or unattended session, before a context reset, or when asked to \"hand over\" or \"write where we are\".",
+     "path": "plugins/vibe-ops/skills/handover/SKILL.md",
+     "body": "\n# Handover\n\nTemplate: `${CLAUDE_PLUGIN_ROOT}/modules/ops-docs/files/handovers/template.md` (or the project's `docs/handovers/template.md`).\n\n## Collect the facts, don't recall them\n\n```sh\ngit status --short; git log --oneline @{u}.. 2>/dev/null; git stash list\ngit worktree list\ngh pr list --author @me --state open --json number,title,headRefName,isDraft,statusCheckRollup\n```\n\nAlso: background processes you started (servers, simulators, port forwards), and anything temporary on disk.\n\n## Write\n\n- **Done:** each item with the check that verified it.\n- **In flight:** branch, worktree, unpushed commits, open PRs and their CI state.\n- **Next:** the very next step, specific enough to start without reading anything else.\n- **Resume:** exact commands.\n- **Not verified:** what was assumed.\n\nSave it to `docs/handovers/YYYY-MM-DD-slug.md` if the project keeps them, otherwise give it in the reply. Update `docs/status.md` if the state of the project changed.\n\nStop what you started (servers, simulators) unless the handover says they must stay up.\n"
+    },
+    {
+     "name": "incident",
+     "id": "vibe-ops:incident",
+     "description": "Write a blameless incident write-up from logs, deploy history, PRs and chat, with a UTC timeline that starts where the cause was introduced, impact, root cause, mitigation and follow-ups, and turn its lesson into one checklist line in AGENTS.md. Use after an outage, a bad deploy, data written wrongly, or when asked for a post-mortem.",
+     "path": "plugins/vibe-ops/skills/incident/SKILL.md",
+     "body": "\n# Incident write-up\n\nTemplates: `${CLAUDE_PLUGIN_ROOT}/modules/ops-docs/files/`. Outside Claude Code, the same path in a checkout of https://github.com/slntopp/vibecoding. Prefer the project's own copy under `docs/` when it exists: the team may have changed it. (`incidents/0000-00-00-template.md`)\n\n## Gather before writing\n\n- Deploy and release history (`gh release list`, image tags, CI runs, Argo history), merged PRs in the window, config and flag changes.\n- Logs and metrics for the impact window. Count affected users, rows or requests; do not estimate what you can count.\n- How the change reached production. The interesting part is usually the path, not the bug: an auto-updater, a partial sync, a flag defaulting on.\n\n## Write\n\n1. File as `incidents/YYYY-MM-DD-slug.md` with the date the impact started. Title: what users saw, in their words.\n2. Status line: status, owner, tracking issue, severity, window with duration, services.\n3. **Timeline in UTC**, starting where the cause was introduced, which may be weeks before the impact.\n4. **Impact:** who, how many, how long; data written wrongly and whether it was repaired.\n5. **Root cause:** systems and decisions, never people.\n6. **Mitigation:** what stopped the impact, with commands and PRs.\n7. **Follow-ups** as a table: action, kind (prevent / detect / recover), owner, issue.\n8. **The lesson:** one line for the landmines checklist in `AGENTS.md`. Propose it in the same PR. The story stays in the incident; only the rule goes into AGENTS.md.\n\n## Don'ts\n\n- Don't post to issues, chats or status pages on your own. Draft the text and hand it to the user.\n- Don't include customer data, tokens or internal hostnames that are not already in the repo.\n"
+    },
+    {
+     "name": "migration",
+     "id": "vibe-ops:migration",
+     "description": "Plan and run a migration of a live system to a rewrite or a new runtime (strangler fig): measured reasons, units that move through code-only → dev → validated → prod behind reversible switches, replay/shadow validation gated by numbers, a parity rule for changes mid-migration, a status board, and cutover runbooks. Use when rewriting a backend, moving a service to another platform, or replacing a database or queue while it serves traffic.",
+     "path": "plugins/vibe-ops/skills/migration/SKILL.md",
+     "body": "\n# Migration\n\nTemplates: `${CLAUDE_PLUGIN_ROOT}/modules/migration/files/` (plan, status board, parity guide, PR template). Runbooks: `vibe-ops:runbook`.\n\n## The playbook\n\n1. **Measure why now.** Traffic, data size and growth, what runs out and when. Date and source for each number.\n2. **Pick a target that keeps rollback cheap.** Keep the old data layout, token format and URLs where you can, so moving back is a copy, not a transformation.\n3. **Cut the system into units** that move independently (route groups, tenants, job types). Each gets **one switch, in configuration**, that works in both directions without a deploy.\n4. **Four states per unit:** code only → switched on dev → validated against production → switched on prod. The status board shows every unit's state and switch. It is updated in the PR that changes a state.\n5. **Validate in stages:** replay recorded real traffic (read-only, diffed against what the old system did), then shadow on live inputs (sends nothing), then cut over. **The gate between stages is a number** written down before the first run (\"zero unexplained mismatches over 7 days\"), not a feeling.\n6. **Parity while both run:** before changing behaviour, find out which side serves it. If prod still routes to the old side, the change lands on both or waits. A parity scenario runs both implementations in CI; the PR template asks about it.\n7. **Dev goes first, prod is untouched until dev is tested.** Code that reaches prod stays inert behind its switch.\n8. **Cut over in quiet windows, one unit before a batch,** with a runbook per wave. Bake before removing the old path.\n9. **Build a record-and-replay loop early.** Bugs found in shadow are fixed fastest against replayed production inputs on a laptop.\n\n## Doing it with an agent\n\n- Phases are phases. Don't start the next one before the current one ships, and don't mix next-phase work into current fixes.\n- Ship code first, flip switches second, as separate PRs. A chart or config change can land minutes before its image does.\n- After a merge, confirm the image or deploy actually built before saying it shipped.\n- Write the cutover runbook (`vibe-ops:runbook`) and the rollback manual before the first prod flip, not after.\n"
+    },
+    {
+     "name": "rfc",
+     "id": "vibe-ops:rfc",
+     "description": "Write or update an RFC (a design still being argued) or an ADR (a decision already taken) in the project's docs/rfcs folder. Use when asked to propose a design, write up an approach, record a decision, or \"write an RFC/ADR\".",
+     "path": "plugins/vibe-ops/skills/rfc/SKILL.md",
+     "body": "\n# RFC or ADR\n\nTemplates: `${CLAUDE_PLUGIN_ROOT}/modules/ops-docs/files/`. Outside Claude Code, the same path in a checkout of https://github.com/slntopp/vibecoding. Prefer the project's own copy under `docs/` when it exists: the team may have changed it.\n\n## Which one\n\n- **RFC** (`0000-rfc-template.md`): the design is open. People will comment, and open questions get answered in it.\n- **ADR** (`0000-adr-template.md`): the decision is made. Record it with the strongest alternatives and why they lost. Half a page.\n- A small decision with no alternatives worth recording: one row in `docs/decisions.md`, not a document.\n\n## Writing it\n\n1. Find the next free number in `docs/rfcs/` (or the org repo's `rfcs/` for decisions that span repos).\n2. Measure \"where we are\" before proposing anything. Numbers with dates and sources: traffic, sizes, costs, counts. Read the code to get them; do not estimate what you can count.\n3. Put the one idea that makes the design work in its own section, so a reader finds it without reading the rest.\n4. Every phase gets **scope**, **out of scope**, **exit criteria** (a number or a check) and **rollback**.\n5. Alternatives: the strongest two, each with what would have to change for it to win.\n6. Open questions are numbered and name who decides. When answered, write the answer and date next to the question; never delete it.\n7. Status line on top, with the date. Add a changelog line on every revision.\n\n## Don'ts\n\n- Don't decide open questions yourself. List them and recommend one option each.\n- Don't copy secrets, account IDs or customer data into the document. Say where they live.\n- Don't let the RFC become the status page. Link to `docs/status.md` or the migration board for live state.\n"
+    },
+    {
+     "name": "runbook",
+     "id": "vibe-ops:runbook",
+     "description": "Write a runbook someone will execute step by step, under pressure, with verification and rollback for every step. Use for cutovers, deploys of risky changes, migrations, bring-ups, data repairs, or when asked for \"a runbook\", \"a rollback manual\" or \"the plan for tonight\".",
+     "path": "plugins/vibe-ops/skills/runbook/SKILL.md",
+     "body": "\n# Runbook\n\nTemplates: `${CLAUDE_PLUGIN_ROOT}/modules/ops-docs/files/`. Outside Claude Code, the same path in a checkout of https://github.com/slntopp/vibecoding. Prefer the project's own copy under `docs/` when it exists: the team may have changed it. (`runbooks/0000-template.md`)\n\nA runbook is read at 3 a.m. by someone who did not write it, possibly an agent. Write for that reader.\n\n## Rules\n\n1. **Where it stands** comes first: a timestamped table of measured facts (what is deployed, what is synced, error counts, load, free disk). Refresh it each time the runbook is used.\n2. **Environment preamble:** the commands that set up a shell. Secrets and account IDs come from where they live (environment, vault), never pasted into the doc.\n3. **Every step** has: the exact command; **Verify** (what proves it worked, and what good looks like); **Roll back** (the exact command). A step without a rollback says so in bold, and why.\n4. **Order safest first.** Read-only and reversible steps before irreversible ones. One unit at a time (one company, one route, one region) before batches.\n5. **Windows:** if timing matters, name the quiet window with time zones, and why it is quiet (measured traffic).\n6. **Rolling back everything:** one screen, standalone, at the end.\n7. **Risks to settle first** and **Decisions needed** are separate sections, so the person executing knows what is not theirs to decide.\n8. **Found along the way:** things worth a ticket, kept out of the steps.\n\n## After the run\n\nUpdate **Where it stands** with what actually happened, and mark the status `done` or `replanned` with the date. If something broke, write an incident (`vibe-ops:incident`).\n"
+    }
+   ]
+  },
+  {
+   "name": "vibecoding",
+   "description": "Make a repo ready for coding agents: bootstrap it from modules (AGENTS.md as a short rulebook, ops docs, design system, stack rules, CI), adopt an existing repo whose agent docs have sprawled, and audit any repo against the modules.",
+   "version": "0.1.0",
+   "skills": [
+    {
+     "name": "adopt",
+     "id": "vibecoding:adopt",
+     "description": "Restructure an existing repo whose agent docs have sprawled (a CLAUDE.md of hundreds or thousands of lines, specs and incident stories mixed with rules, platform knowledge copied between repos) into the vibecoding layout — a short AGENTS.md index, CLAUDE.md importing it, and everything else moved verbatim into docs, RFCs, incidents, status, decisions, design and skills — proving no line was lost. Use for \"slim CLAUDE.md\", \"adopt vibecoding\", \"make this repo agent-ready\" on a repo that already has agent docs.",
+     "path": "plugins/vibecoding/skills/adopt/SKILL.md",
+     "body": "\n# Adopt\n\n## Find the tool\n\n```sh\nVIBE=\"${CLAUDE_PLUGIN_ROOT}/bin/vibe\"\n[ -x \"$VIBE\" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }\n\"$VIBE\" list\n```\n\nOutside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.\n\nThe goal is **moving, not rewriting.** Every line in the old file was paid for once; it goes somewhere an agent can still find it. The new `AGENTS.md` is the index that says where.\n\n## 1. Audit\n\nRun `vibecoding:audit` first, or at least:\n\n```sh\n\"$VIBE\" lint .\ngrep -n '^## \\|^### ' CLAUDE.md | head -100\n```\n\n## 2. Classify every section\n\nBuild a move map: one row per `##`/`###` section, with its line count and destination.\n\n| Kind | Looks like | Goes to |\n|---|---|---|\n| Rule | \"never\", \"always\", one-liners | `AGENTS.md` → Rules (one line each, linking to where its story went) |\n| Landmine | a checklist item, a trap that compiles fine | `AGENTS.md` → Landmines checklist |\n| Spec | how a feature works, screens, flows | `docs/specs/<feature>.md` or an existing `docs/ux/` page |\n| Architecture | how the parts fit, seams, data model | `docs/architecture.md` or an RFC/ADR |\n| Platform knowledge | rules for a framework that other repos share | a shared skill (e.g. `vibe-mobile:skip-landmines`) plus a project `docs/reference/<platform>.md` for what is project-specific |\n| Incident story | \"on <date> X broke because…\" | `docs/incidents/YYYY-MM-DD-slug.md`; its rule stays as one landmine line |\n| State | \"where it stands\", \"what's next\", dated progress | `docs/status.md` |\n| Decision | \"decided\", \"we chose\", owner answers | `docs/decisions.md` (date, decision, why) |\n| Open question | \"open decisions\", \"TBD\" | `AGENTS.md` → Open decisions |\n| Workflow | numbered steps run repeatedly (release, screenshots, demos) | a skill in `.claude/skills/`, or a vibecoding skill if it is generic; `RELEASE.md` for releasing |\n| Design | colours, type, components, galleries | `design/` (design-system module) |\n\nShow the map and the proposed `AGENTS.md` outline. **Wait for a yes.** Sections the user wants kept in place stay.\n\n## 3. Move\n\n- On a branch. Apply the modules first (`\"$VIBE\" apply … --target .`); merge `.vibecoding/proposed/` into the existing files.\n- Move text verbatim with its headings. Fix only relative links and section numbers that moved. Add a status line with today's date to each new doc.\n- `AGENTS.md`: the core skeleton, filled with the rules, landmines, open decisions, and a **Where things live** table that points at every new file. Stay inside the budget.\n- `CLAUDE.md`: `@AGENTS.md` plus only Claude-specific notes.\n- Nested `CLAUDE.md` files in areas: the same treatment, each with its own `AGENTS.md` (area budget 150 lines).\n\n## 4. Prove nothing was lost\n\n```sh\ngit show HEAD:CLAUDE.md > /tmp/old-claude.md\npython3 - <<'PY'\nimport pathlib, subprocess\nold = [l.strip() for l in open('/tmp/old-claude.md') if len(l.strip()) > 20]\nfiles = subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '*.md'], text=True).split()\nnew = '\\n'.join(pathlib.Path(f).read_text() for f in files if pathlib.Path(f).exists())\nmissing = [l for l in old if l not in new]\nprint(f'{len(old) - len(missing)}/{len(old)} lines found'); print('\\n'.join(missing[:50]))\nPY\n```\n\nEvery missing line is either moved with edits (say where) or dropped on purpose (list it, with the reason, for the user to confirm).\n\n## 5. Finish\n\n`\"$VIBE\" lint .` passes. The report: old size → new `AGENTS.md` size, the move map, dropped lines, and what the user should check. Commit and open a PR only when asked.\n"
+    },
+    {
+     "name": "audit",
+     "id": "vibecoding:audit",
+     "description": "Read-only check of how ready a repo (or a set of sibling repos) is for coding agents, against the vibecoding modules — agent docs size and AGENTS.md interop, sources of truth, build/run/test commands, landmines, status and decisions, dated ops docs with rollbacks, design tokens/registry/catalog, CI checks, skills copied between repos, and memory files that repeat the working agreement. Ends with the modules to apply and the exact vibe command. Use for \"audit\", \"how agent-ready is this\", \"what should we add\".",
+     "path": "plugins/vibecoding/skills/audit/SKILL.md",
+     "body": "\n# Audit\n\n## Find the tool\n\n```sh\nVIBE=\"${CLAUDE_PLUGIN_ROOT}/bin/vibe\"\n[ -x \"$VIBE\" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }\n\"$VIBE\" list\n```\n\nOutside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.\n\nRead-only. Change nothing.\n\n## Checks\n\nRun `\"$VIBE\" lint .`, then check each row and mark **ok**, **thin** or **missing**, with the evidence (path, line count, command output).\n\n| Area | Check |\n|---|---|\n| Agent docs | `AGENTS.md` exists; `CLAUDE.md` imports it; both within budget; nested area files within 150 lines |\n| Orientation | pitch, sources of truth in order, where things live, build/run/test commands that actually run |\n| Safety | rules are one line each; a landmines checklist exists; open decisions are listed, not decided silently |\n| State | `docs/status.md` dated within the last month; `docs/decisions.md` |\n| Ops | RFC/ADR folder; runbooks with a rollback per step; incidents with a rule carried into AGENTS.md; every doc has a status line with a date |\n| Migration | if two implementations run: a status board, a parity guide, a PR template question |\n| Design | tokens in one file; a component registry; a catalog outside the app; heuristics with \"defaults agents get wrong\" |\n| CI | PR title check; grouped Dependabot; PR template asking what was checked |\n| Skills | repeated workflows as skills; the same skill copied into several repos (diff them: copies drift); generic ones that a vibecoding skill already covers |\n| Secrets | account IDs, tokens and personal home-directory paths in committed docs (grep for long hex strings and absolute home paths) |\n| Memory | for Claude Code users: `~/.claude/projects/*/memory/*.md` rules that appear in several projects belong in the working agreement |\n\nFor a multi-repo product, run it per repo and add: is there an org repo with a map of repos; does each repo point at it.\n\n## Report\n\n1. The table.\n2. The three changes with the most effect, in order.\n3. The command:\n\n```sh\n\"$VIBE\" plan --profile <p> --modules <a,b> --target .\n```\n\nand whether it is a **bootstrap** (little agent docs) or an **adopt** (sprawled docs).\n"
+    },
+    {
+     "name": "bootstrap",
+     "id": "vibecoding:bootstrap",
+     "description": "Set up a new or barely documented repo for coding agents from vibecoding modules — detect the stack and layout, pick a profile and modules, ask for the few facts only a person knows, write AGENTS.md (with CLAUDE.md importing it), docs, design system, CI and skill settings, then fill the TODOs from the repo itself. Use for \"bootstrap\", \"set this repo up for Claude/Codex/agents\", \"add AGENTS.md\", or a new project. For a repo that already has a long CLAUDE.md, use adopt.",
+     "path": "plugins/vibecoding/skills/bootstrap/SKILL.md",
+     "body": "\n# Bootstrap\n\n## Find the tool\n\n```sh\nVIBE=\"${CLAUDE_PLUGIN_ROOT}/bin/vibe\"\n[ -x \"$VIBE\" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }\n\"$VIBE\" list\n```\n\nOutside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.\n\n## 1. Look before asking\n\n- Agent docs already there? A `CLAUDE.md` or `AGENTS.md` over ~100 lines means **adopt**, not bootstrap. Say so and switch.\n- Stack, from files: `Package.swift` + `Skip.env` → skip-app · `wrangler.toml`/`wrangler.jsonc` → cf-worker · `go.mod` + `charts/` → go-service · `nuxt.config.*` or another web framework → nuxt-web (if non-developers will change it) · a `DesignSystem/` or `components/ui/` folder → design-system.\n- Layout: several apps or services in one repo → monorepo (areas = their folders). Sibling repos with a shared org, or an `organization`/`docs` repo next door → member-repo, and org-repo for the hub itself.\n- Ops: a backend or anything deployed → ops-docs. A rewrite or runtime move in progress → migration.\n- Build, run and test commands from `package.json` scripts, `Makefile`, CI workflows, the README.\n\n## 2. Propose\n\nOne message: the profile, the modules with a reason each, and the params you inferred. Ask only for what the repo cannot tell you: the one-sentence pitch (who it is for, how it talks), who merges PRs, anything ambiguous. Accept the user's arguments as given.\n\n## 3. Plan, then apply\n\n```sh\n\"$VIBE\" plan --profile <p> --modules <extra> --set project_name=… --set pitch=\"…\" --target .\n```\n\nShow the plan. On a yes:\n\n```sh\n\"$VIBE\" apply … --target .\n```\n\nFiles that already exist are not overwritten; proposals land in `.vibecoding/proposed/`. Merge them by hand with judgment (keep the project's text, add the missing parts), then delete `.vibecoding/proposed/`. Keep `.vibecoding/manifest.json`: audit and future updates read it.\n\n## 4. Fill the TODOs from the repo\n\n- **Build, run, test:** the real commands, verified by running the fastest one.\n- **Sources of truth, Where things live:** real paths. Remove rows for folders that do not exist.\n- **Rules and landmines:** only what the repo shows (CI checks, lint configs, pinned versions with comments, README warnings). Do not invent rules.\n- **docs/status.md:** from `git log`, open PRs and issues: what works, what is thin, what is next.\n- **design/** (if selected): seed `components.json` from the existing component folder with `vibe-design:catalog` step 0; tokens from the existing theme file. Mark guesses.\n\n## 5. Finish\n\n- `\"$VIBE\" lint .` must pass.\n- `.claude/settings.json` registers the marketplace and enables the plugins these modules use. Tell the user teammates install them with `/plugin install <name>@vibecoding` (Claude Code) or `npx skills add slntopp/vibecoding` (other agents).\n- The working agreement is user-level. Offer, do not force: `\"$VIBE\" apply --modules working-agreement --user --set ram_gb=…`.\n- Do not commit unless asked. If asked: one branch, one commit, one PR, titled by the repo's convention.\n"
+    }
+   ]
+  }
+ ]
+}

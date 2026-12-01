@@ -1,0 +1,20 @@
+{
+  "id": "working-agreement",
+  "title": "Working agreement",
+  "summary": "How agents behave on your machine and your CI, whatever the repo: one heavy job at a time, CI is a budget, no wait loops, phases stay phases, verify before claiming.",
+  "kind": "core",
+  "fits": ["any"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "scope": "user",
+  "requires": [],
+  "plugin": "vibecoding",
+  "params": [
+    {"id": "ram_gb", "ask": "Machine RAM in GB", "default": "16"},
+    {"id": "disk_floor_gb", "ask": "Stop heavy work below this much free disk (GB)", "default": "25"},
+    {"id": "merger", "ask": "Who merges pull requests", "default": "the repo owner"}
+  ],
+  "files": [
+    {"from": "files/working-agreement.md", "to": "~/.claude/working-agreement.md", "import_into": "~/.claude/CLAUDE.md"}
+  ],
+  "skills": []
+}

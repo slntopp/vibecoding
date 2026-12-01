@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""vibe: compose vibecoding modules into a repository.
+
+Standard library only, so it runs anywhere python3 does.
+
+  vibe list                         modules and profiles
+  vibe show <module>                one module: params, files, skills
+  vibe plan  [selection] [--target DIR]   what apply would write
+  vibe apply [selection] [--target DIR] [--user] [--dry-run]
+  vibe lint  [DIR]                  AGENTS.md budget, CLAUDE.md import, dated docs
+  vibe catalog [--out FILE]         catalog.json for the website
+
+selection: --profile ID and/or --modules a,b,c, plus --set key=value (repeatable).
+
+apply never overwrites. A file that already exists gets a proposal at
+.vibecoding/proposed/<path> instead, for a person or an agent
+(vibecoding:adopt) to merge with judgment.
+"""
+
+import argparse
+import datetime as _dt
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(os.path.realpath(__file__)).parent.parent
+MODULES = ROOT / "modules"
+PROFILES = ROOT / "profiles" / "profiles.json"
+PLUGINS = ROOT / "plugins"
+
+KIND_ORDER = ["core", "layout", "practice", "stack", "design", "ci"]
+NESTED_BUDGET = 150
+
+
+# ---------------------------------------------------------------- loading
+
+def load_modules():
+    mods = {}
+    for d in sorted(MODULES.iterdir()):
+        f = d / "module.json"
+        if f.is_file():
+            m = json.loads(f.read_text())
+            m["_dir"] = d
+            mods[m["id"]] = m
+    return mods
+
+
+def load_profiles():
+    return json.loads(PROFILES.read_text())["profiles"] if PROFILES.is_file() else []
+
+
+def resolve(selected, mods):
+    """Expand requires, keep a stable order: kind, then selection order."""
+    seen, out = set(), []
+
+    def visit(mid, stack=()):
+        if mid in seen:
+            return
+        if mid not in mods:
+            sys.exit(f"vibe: unknown module '{mid}'. Run `vibe list`.")
+        if mid in stack:
+            sys.exit(f"vibe: require cycle: {' -> '.join(stack + (mid,))}")
+        for r in mods[mid].get("requires", []):
+            visit(r, stack + (mid,))
+        seen.add(mid)
+        out.append(mid)
+
+    for mid in selected:
+        visit(mid)
+    out.sort(key=lambda m: KIND_ORDER.index(mods[m].get("kind", "practice")))
+    return out
+
+
+def selection(args, mods):
+    chosen = []
+    if args.profile:
+        prof = {p["id"]: p for p in load_profiles()}.get(args.profile)
+        if not prof:
+            sys.exit(f"vibe: unknown profile '{args.profile}'.")
+        chosen += prof["modules"]
+    if args.modules:
+        chosen += [m.strip() for m in args.modules.split(",") if m.strip()]
+    if not chosen:
+        chosen = ["core"]
+    return resolve(chosen, mods)
+
+
+# ---------------------------------------------------------------- params
+
+def params_for(ids, mods, sets, target):
+    p = {
+        "today": _dt.date.today().isoformat(),
+        "dir_name": Path(target).resolve().name,
+    }
+    for mid in ids:
+        for spec in mods[mid].get("params", []):
+            p.setdefault(spec["id"], spec.get("default", ""))
+    p.update(sets)
+    # defaults may reference other params ({{dir_name}})
+    for k, v in list(p.items()):
+        p[k] = render(str(v), p)
+    return p
+
+
+def render(text, params):
+    return re.sub(r"\{\{\s*([a-z_]+)\s*\}\}",
+                  lambda m: str(params.get(m.group(1), m.group(0))), text)
+
+
+# ---------------------------------------------------------------- AGENTS.md composition
+
+def fragments(text):
+    """Split a module's agents.md into (section, body) blocks."""
+    out, cur, buf = [], None, []
+    for line in text.splitlines():
+        m = re.match(r"\s*<!--\s*into:\s*(.+?)\s*-->\s*$", line)
+        if m:
+            if cur is not None:
+                out.append((cur, "\n".join(buf)))
+            cur, buf = m.group(1), []
+        elif cur is not None:
+            buf.append(line)
+    if cur is not None:
+        out.append((cur, "\n".join(buf)))
+    return out
+
+
+def insert_into(doc, section, body):
+    lines = doc.split("\n")
+    body_lines = body.strip("\n").split("\n")
+    head = next((i for i, l in enumerate(lines)
+                 if l.strip().lower() == f"## {section}".lower()), None)
+    if head is None:
+        # new section, before "## Open decisions" if present, else at the end
+        anchor = next((i for i, l in enumerate(lines)
+                       if l.strip().lower() == "## open decisions"), len(lines))
+        new = [f"## {section}", ""] + body_lines + [""]
+        return "\n".join(lines[:anchor] + new + lines[anchor:])
+    end = next((i for i in range(head + 1, len(lines)) if lines[i].startswith("## ")),
+               len(lines))
+    last = end - 1
+    while last > head and not lines[last].strip():
+        last -= 1
+    first = body_lines[0].lstrip() if body_lines else ""
+    joins = lines[last].lstrip()[:1] in "|-" and first[:1] in "|-" and \
+        lines[last].lstrip()[:1] == first[:1]
+    glue = [] if joins else [""]
+    return "\n".join(lines[: last + 1] + glue + body_lines + lines[last + 1:])
+
+
+def compose_agents(ids, mods, params):
+    base = render((MODULES / "core/files/AGENTS.md").read_text(), params)
+    for mid in ids:
+        frag = mods[mid].get("agents")
+        if not frag:
+            continue
+        for section, body in fragments(render((mods[mid]["_dir"] / frag).read_text(), params)):
+            base = insert_into(base, section, body)
+    return re.sub(r"\n{3,}", "\n\n", base).rstrip() + "\n"
+
+
+# ---------------------------------------------------------------- plan / apply
+
+def planned_files(ids, mods, params, user):
+    """Yield (dest, content, module_id, note)."""
+    agents_done = False
+    for mid in ids:
+        m = mods[mid]
+        for f in m.get("files", []):
+            dests = []
+            if "each" in f:
+                for item in [x.strip() for x in str(params.get(f["each"], "")).split(",") if x.strip()]:
+                    dests.append((render(f["to"], {**params, "area": item}), {**params, "area": item}))
+            else:
+                dests.append((render(f["to"], params), params))
+            for dest, p in dests:
+                if dest.startswith("~"):
+                    if not user:
+                        yield dest, None, mid, "user scope: pass --user to write it"
+                        continue
+                    content = render((m["_dir"] / f["from"]).read_text(), p)
+                    yield dest, content, mid, f.get("import_into", "")
+                    continue
+                if f.get("compose") == "settings":
+                    content = compose_settings(ids, mods)
+                elif f.get("compose"):
+                    if agents_done:
+                        continue
+                    agents_done = True
+                    content = compose_agents(ids, mods, p)
+                else:
+                    content = render((m["_dir"] / f["from"]).read_text(), p)
+                yield os.path.normpath(dest), content, mid, "append" if f.get("append") else ""
+
+
+def compose_settings(ids, mods):
+    plugins = sorted({mods[m]["plugin"] for m in ids if mods[m].get("plugin")} |
+                     {s.split(":")[0] for m in ids for s in mods[m].get("skills", [])})
+    return json.dumps({
+        "extraKnownMarketplaces": {
+            "vibecoding": {"source": {"source": "github", "repo": "slntopp/vibecoding"}}
+        },
+        "enabledPlugins": {f"{p}@vibecoding": True for p in plugins},
+    }, indent=2) + "\n"
+
+
+def merged_files(ids, mods, params, user):
+    """planned_files with same-destination entries merged: an `append` entry
+    is added after the base content, whichever module comes first."""
+    order, base, extra, meta = [], {}, {}, {}
+    for dest, content, mid, note in planned_files(ids, mods, params, user):
+        if dest not in meta:
+            order.append(dest)
+            meta[dest] = (mid, note)
+        if note == "append":
+            extra.setdefault(dest, []).append(content)
+        else:
+            base[dest] = content
+            meta[dest] = (mid, note)
+    for dest in order:
+        mid, note = meta[dest]
+        parts = ([base[dest]] if dest in base and base[dest] is not None else []) + extra.get(dest, [])
+        content = None if (dest in base and base[dest] is None) else "\n".join(x.rstrip("\n") + "\n" for x in parts)
+        yield dest, content, mid, "" if note == "append" else note
+
+
+def cmd_plan(args, apply=False):
+    mods = load_modules()
+    ids = selection(args, mods)
+    target = Path(args.target).resolve()
+    sets = dict(s.split("=", 1) for s in (args.set or []))
+    params = params_for(ids, mods, sets, target)
+
+    print(f"modules: {', '.join(ids)}")
+    print(f"target:  {target}\n")
+    written, proposed, skipped = [], [], []
+    for dest, content, mid, note in merged_files(ids, mods, params, getattr(args, "user", False)):
+        if content is None:
+            skipped.append((dest, mid, note))
+            continue
+        if dest.startswith("~"):
+            path = Path(os.path.expanduser(dest))
+        else:
+            path = target / dest
+        if path.exists():
+            if path.read_text() == content:
+                continue
+            rel = dest.lstrip("~/")
+            prop = target / ".vibecoding" / "proposed" / rel
+            proposed.append((dest, mid, prop))
+            if apply and not args.dry_run:
+                prop.parent.mkdir(parents=True, exist_ok=True)
+                prop.write_text(content)
+        else:
+            written.append((dest, mid))
+            if apply and not args.dry_run:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+                if note and note.startswith("~"):
+                    add_import(Path(os.path.expanduser(note)), path)
+
+    for dest, mid in written:
+        print(f"  + {dest:<48} ({mid})")
+    for dest, mid, prop in proposed:
+        print(f"  ~ {dest:<48} ({mid}) exists; proposal at {prop.relative_to(target)}")
+    for dest, mid, note in skipped:
+        print(f"  · {dest:<48} ({mid}) {note}")
+
+    skills = sorted({s for mid in ids for s in mods[mid].get("skills", [])})
+    plugins = sorted({s.split(":")[0] for s in skills} | {mods[m].get("plugin") for m in ids if mods[m].get("plugin")})
+    print("\nskills:  " + (", ".join(skills) or "none"))
+    print("plugins: " + ", ".join(plugins))
+
+    if apply and not args.dry_run:
+        man = target / ".vibecoding" / "manifest.json"
+        man.parent.mkdir(parents=True, exist_ok=True)
+        man.write_text(json.dumps({
+            "vibecoding": git_rev(),
+            "applied": params["today"],
+            "modules": ids,
+            "params": {k: v for k, v in params.items() if k not in ("today", "dir_name")},
+        }, indent=2) + "\n")
+        print(f"\nwrote {man.relative_to(target)}")
+        if proposed:
+            print("existing files were left alone; merge the proposals (vibecoding:adopt does it with judgment).")
+    elif apply:
+        print("\n(dry run: nothing written)")
+
+
+def add_import(claude_md, imported):
+    line = f"@{imported.name}"
+    text = claude_md.read_text() if claude_md.exists() else ""
+    if line not in text.split("\n"):
+        claude_md.parent.mkdir(parents=True, exist_ok=True)
+        claude_md.write_text(text.rstrip() + ("\n\n" if text.strip() else "") + line + "\n")
+
+
+def git_rev():
+    try:
+        return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                                       stderr=subprocess.DEVNULL, text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+# ---------------------------------------------------------------- lint
+
+STATUS_RE = re.compile(r"(\*\*)?(Status|As of)(\*\*)?[:\s]", re.I)
+DATE_RE = re.compile(r"\b20\d\d-\d\d-\d\d\b|\{\{today\}\}")
+
+
+def cmd_lint(args):
+    target = Path(args.dir).resolve()
+    problems, notes = [], []
+    budget = 250
+    man = target / ".vibecoding" / "manifest.json"
+    if man.is_file():
+        budget = int(json.loads(man.read_text()).get("params", {}).get("agents_budget", budget))
+
+    agents = target / "AGENTS.md"
+    claude = target / "CLAUDE.md"
+    if agents.is_file():
+        n = len(agents.read_text().splitlines())
+        (problems if n > budget else notes).append(f"AGENTS.md: {n} lines (budget {budget})")
+        if claude.is_file() and "@AGENTS.md" not in claude.read_text():
+            problems.append("CLAUDE.md exists but does not import @AGENTS.md: Claude Code will not read the shared rules")
+    elif claude.is_file():
+        n = len(claude.read_text().splitlines())
+        (problems if n > budget else notes).append(
+            f"CLAUDE.md: {n} lines (budget {budget}); no AGENTS.md, so Codex and Cursor see nothing")
+    else:
+        problems.append("no AGENTS.md or CLAUDE.md")
+
+    for p in target.rglob("AGENTS.md"):
+        if p == agents or any(part in (".git", "node_modules", ".build", ".vibecoding") for part in p.parts):
+            continue
+        n = len(p.read_text().splitlines())
+        if n > NESTED_BUDGET:
+            problems.append(f"{p.relative_to(target)}: {n} lines (area budget {NESTED_BUDGET})")
+
+    for folder in ("rfcs", "runbooks", "incidents", "handovers"):
+        for root in (target / "docs" / folder, target / folder):
+            if not root.is_dir():
+                continue
+            for doc in sorted(root.glob("*.md")):
+                if "template" in doc.name or doc.name.lower() == "readme.md":
+                    continue
+                head = "\n".join(doc.read_text().splitlines()[:6])
+                if not STATUS_RE.search(head) or not DATE_RE.search(head):
+                    problems.append(f"{doc.relative_to(target)}: no status line with a date in the first lines")
+
+    for n in notes:
+        print(f"  ok   {n}")
+    for p in problems:
+        print(f"  FAIL {p}")
+    print(f"\n{len(problems)} problem(s)")
+    sys.exit(1 if problems else 0)
+
+
+# ---------------------------------------------------------------- catalog
+
+def skill_index():
+    out = []
+    for pj in sorted(PLUGINS.glob("*/.claude-plugin/plugin.json")):
+        meta = json.loads(pj.read_text())
+        pdir = pj.parent.parent
+        skills = []
+        for sk in sorted(pdir.glob("skills/*/SKILL.md")):
+            text = sk.read_text()
+            fm = re.match(r"---\n(.*?)\n---\n", text, re.S)
+            desc = ""
+            if fm:
+                d = re.search(r"^description:\s*(.+)$", fm.group(1), re.M)
+                desc = d.group(1).strip() if d else ""
+            skills.append({"name": sk.parent.name, "id": f"{meta['name']}:{sk.parent.name}",
+                           "description": desc, "path": str(sk.relative_to(ROOT)),
+                           "body": text[fm.end():] if fm else text})
+        out.append({"name": meta["name"], "description": meta.get("description", ""),
+                    "version": meta.get("version", ""), "skills": skills})
+    return out
+
+
+def cmd_catalog(args):
+    mods = load_modules()
+    modules = []
+    for mid, m in mods.items():
+        files = []
+        for f in m.get("files", []):
+            src = m["_dir"] / f["from"]
+            content = compose_settings(["core"], mods) if f.get("compose") == "settings" else src.read_text()
+            files.append({"to": f["to"], "from": f["from"], "content": content,
+                          **({"each": f["each"]} if "each" in f else {}),
+                          **({"compose": f["compose"]} if f.get("compose") else {}),
+                          **({"append": True} if f.get("append") else {})})
+        frag = (m["_dir"] / m["agents"]).read_text() if m.get("agents") else ""
+        modules.append({k: v for k, v in m.items() if not k.startswith("_")} |
+                       {"files": files, "agents_fragment": frag,
+                        "agents_sections": [s for s, _ in fragments(frag)]})
+    modules.sort(key=lambda m: (KIND_ORDER.index(m.get("kind", "practice")), m["id"]))
+    data = {
+        "name": "vibecoding",
+        "repo": "slntopp/vibecoding",
+        "version": git_rev(),
+        "generated": _dt.date.today().isoformat(),
+        "profiles": load_profiles(),
+        "modules": modules,
+        "plugins": skill_index(),
+    }
+    out = Path(args.out)
+    out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {out} ({len(modules)} modules, {sum(len(p['skills']) for p in data['plugins'])} skills)")
+
+
+# ---------------------------------------------------------------- list / show
+
+def cmd_list(args):
+    mods = load_modules()
+    print("modules:")
+    for mid in sorted(mods, key=lambda m: (KIND_ORDER.index(mods[m].get("kind", "practice")), m)):
+        m = mods[mid]
+        print(f"  {mid:<18} {m.get('kind',''):<9} {m['title']}")
+    print("\nprofiles:")
+    for p in load_profiles():
+        print(f"  {p['id']:<18} {', '.join(p['modules'])}")
+
+
+def cmd_show(args):
+    mods = load_modules()
+    m = mods.get(args.module) or sys.exit(f"vibe: unknown module '{args.module}'")
+    print(f"{m['id']}: {m['title']}\n\n{m['summary']}\n")
+    print(f"kind {m.get('kind')} · fits {', '.join(m.get('fits', []))} · layouts {', '.join(m.get('layouts', []))}")
+    print(f"requires: {', '.join(m.get('requires', [])) or 'nothing'}")
+    if m.get("params"):
+        print("params:")
+        for p in m["params"]:
+            print(f"  --set {p['id']}=…   {p['ask']} (default: {p.get('default','')})")
+    if m.get("files"):
+        print("files:")
+        for f in m["files"]:
+            print(f"  {f['to']}")
+    if m.get("agents"):
+        print("adds to AGENTS.md: " + ", ".join(s for s, _ in fragments((m['_dir'] / m['agents']).read_text())))
+    print("skills: " + (", ".join(m.get("skills", [])) or "none"))
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    ap = argparse.ArgumentParser(prog="vibe", description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def sel(p):
+        p.add_argument("--profile")
+        p.add_argument("--modules")
+        p.add_argument("--set", action="append", metavar="KEY=VALUE")
+        p.add_argument("--target", default=".")
+
+    sub.add_parser("list")
+    s = sub.add_parser("show"); s.add_argument("module")
+    p = sub.add_parser("plan"); sel(p)
+    a = sub.add_parser("apply"); sel(a)
+    a.add_argument("--user", action="store_true", help="also write user-scope files (~/.claude/…)")
+    a.add_argument("--dry-run", action="store_true")
+    l = sub.add_parser("lint"); l.add_argument("dir", nargs="?", default=".")
+    c = sub.add_parser("catalog"); c.add_argument("--out", default=str(ROOT / "catalog.json"))
+
+    args = ap.parse_args()
+    {"list": cmd_list, "show": cmd_show,
+     "plan": lambda a: cmd_plan(a, apply=False),
+     "apply": lambda a: cmd_plan(a, apply=True),
+     "lint": cmd_lint, "catalog": cmd_catalog}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    main()

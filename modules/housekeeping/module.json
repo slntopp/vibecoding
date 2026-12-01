@@ -1,0 +1,13 @@
+{
+  "id": "housekeeping",
+  "title": "Housekeeping skills",
+  "summary": "The chores agents keep being asked for: reclaim disk from build caches, roll up a week of Dependabot PRs into one, squash a stack of PRs into a few reviewable ones.",
+  "kind": "practice",
+  "fits": ["any"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": [],
+  "plugin": "vibe-housekeeping",
+  "params": [],
+  "files": [],
+  "skills": ["vibe-housekeeping:clear-caches", "vibe-housekeeping:dependabot-rollup", "vibe-housekeeping:pr-consolidate"]
+}
