@@ -22,7 +22,7 @@ When two of these disagree, the higher one wins. Fix the lower one in the same c
 1. The code and its tests.
 2. Accepted RFCs and ADRs in `{{docs_root}}/rfcs/`.
 3. This file.
-4. `{{docs_root}}/` guides.
+4. The guides and other docs listed below.
 
 ## Where things live
 
