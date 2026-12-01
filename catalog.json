@@ -1,7 +1,7 @@
 {
  "name": "vibecoding",
  "repo": "slntopp/vibecoding",
- "version": "unknown",
+ "version": "b3a149f",
  "generated": "2026-12-01",
  "profiles": [
   {
@@ -780,7 +780,7 @@
   {
    "id": "ci-github",
    "title": "GitHub CI basics",
-   "summary": "A pull request title check (one emoji, a real sentence), grouped weekly Dependabot updates, and a PR template that asks what was checked and what was not.",
+   "summary": "A pull request title check (emoji or conventional commits, your choice), grouped weekly Dependabot updates, and a PR template that asks what was checked and what was not.",
    "kind": "ci",
    "fits": [
     "any"
@@ -799,6 +799,11 @@
      "id": "ecosystem",
      "ask": "Main Dependabot ecosystem (npm, gomod, swift, gradle, pip)",
      "default": "npm"
+    },
+    {
+     "id": "pr_title_rule",
+     "ask": "The PR title rule, in words",
+     "default": "one leading emoji from the allowed set (✨ feature, 🐛 fix, 📝 docs, ♻️ refactor, 🧪 tests, 🔧 config, ⚡ performance, 🚀 release, 🧹 cleanup, ⚙️ CI), then at least four words, at most 72 characters. Any other emoji fails the check"
     }
    ],
    "files": [
@@ -828,7 +833,7 @@
     "vibe-housekeeping:dependabot-rollup",
     "vibe-housekeeping:pr-consolidate"
    ],
-   "agents_fragment": "<!-- into: Rules -->\n- **PR titles are checked in CI:** one leading emoji from the allowed set (✨ feature, 🐛 fix, 📝 docs, ♻️ refactor, 🧪 tests, 🔧 config, ⚡ performance, 🚀 release, 🧹 cleanup, ⚙️ CI), then at least four words, at most 72 characters. Any other emoji fails the check and blocks the merge.\n- The PR body says what was checked and what was not, under **Checked**.\n",
+   "agents_fragment": "<!-- into: Rules -->\n- **PR titles are checked in CI** (`.github/pr-title-check.yml`): {{pr_title_rule}}. A failing title blocks the merge.\n- The PR body says what was checked and what was not, under **Checked**.\n",
    "agents_sections": [
     "Rules"
    ]

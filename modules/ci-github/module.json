@@ -1,21 +1,53 @@
 {
   "id": "ci-github",
   "title": "GitHub CI basics",
-  "summary": "A pull request title check (one emoji, a real sentence), grouped weekly Dependabot updates, and a PR template that asks what was checked and what was not.",
+  "summary": "A pull request title check (emoji or conventional commits, your choice), grouped weekly Dependabot updates, and a PR template that asks what was checked and what was not.",
   "kind": "ci",
-  "fits": ["any"],
-  "layouts": ["single", "monorepo", "multi-repo"],
-  "requires": ["core"],
+  "fits": [
+    "any"
+  ],
+  "layouts": [
+    "single",
+    "monorepo",
+    "multi-repo"
+  ],
+  "requires": [
+    "core"
+  ],
   "plugin": "vibe-housekeeping",
   "params": [
-    {"id": "ecosystem", "ask": "Main Dependabot ecosystem (npm, gomod, swift, gradle, pip)", "default": "npm"}
+    {
+      "id": "ecosystem",
+      "ask": "Main Dependabot ecosystem (npm, gomod, swift, gradle, pip)",
+      "default": "npm"
+    },
+    {
+      "id": "pr_title_rule",
+      "ask": "The PR title rule, in words",
+      "default": "one leading emoji from the allowed set (✨ feature, 🐛 fix, 📝 docs, ♻️ refactor, 🧪 tests, 🔧 config, ⚡ performance, 🚀 release, 🧹 cleanup, ⚙️ CI), then at least four words, at most 72 characters. Any other emoji fails the check"
+    }
   ],
   "files": [
-    {"from": "files/.github/workflows/pr-lint.yaml", "to": ".github/workflows/pr-lint.yaml"},
-    {"from": "files/.github/pr-title-check.yml", "to": ".github/pr-title-check.yml"},
-    {"from": "files/.github/dependabot.yml", "to": ".github/dependabot.yml"},
-    {"from": "files/.github/pull_request_template.md", "to": ".github/pull_request_template.md"}
+    {
+      "from": "files/.github/workflows/pr-lint.yaml",
+      "to": ".github/workflows/pr-lint.yaml"
+    },
+    {
+      "from": "files/.github/pr-title-check.yml",
+      "to": ".github/pr-title-check.yml"
+    },
+    {
+      "from": "files/.github/dependabot.yml",
+      "to": ".github/dependabot.yml"
+    },
+    {
+      "from": "files/.github/pull_request_template.md",
+      "to": ".github/pull_request_template.md"
+    }
   ],
   "agents": "agents.md",
-  "skills": ["vibe-housekeeping:dependabot-rollup", "vibe-housekeeping:pr-consolidate"]
+  "skills": [
+    "vibe-housekeeping:dependabot-rollup",
+    "vibe-housekeeping:pr-consolidate"
+  ]
 }
