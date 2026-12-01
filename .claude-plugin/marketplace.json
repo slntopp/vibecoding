@@ -2,12 +2,39 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "vibecoding",
   "description": "Modules, templates and skills that make a repo ready for coding agents: a short AGENTS.md, ops docs, a design system with a catalog, stack rules and CI.",
-  "owner": {"name": "slntopp"},
+  "owner": {
+    "name": "slntopp"
+  },
   "plugins": [
-    {"name": "vibecoding", "source": "./plugins/vibecoding", "description": "Bootstrap, adopt and audit: compose modules into a repo, slim sprawling agent docs, check how agent-ready a repo is.", "category": "development"},
-    {"name": "vibe-ops", "source": "./plugins/vibe-ops", "description": "RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, and migrations that move units through states behind switches.", "category": "development"},
-    {"name": "vibe-design", "source": "./plugins/vibe-design", "description": "Design system skills: build and uplift from tokens and a registry, review, draw artboards and translate them, bootstrap a catalog outside the app.", "category": "design"},
-    {"name": "vibe-mobile", "source": "./plugins/vibe-mobile", "description": "Skip (SwiftUI on Android) landmines, store screenshots per store and language, tag-driven releases.", "category": "development"},
-    {"name": "vibe-housekeeping", "source": "./plugins/vibe-housekeeping", "description": "Clear build caches safely, roll up Dependabot PRs, consolidate PR stacks.", "category": "productivity"}
+    {
+      "name": "vibecoding",
+      "source": "./plugins/vibecoding",
+      "description": "Bootstrap, adopt and audit: compose modules into a repo, slim sprawling agent docs, check how agent-ready a repo is.",
+      "category": "development"
+    },
+    {
+      "name": "vibe-ops",
+      "source": "./plugins/vibe-ops",
+      "description": "RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, migrations behind switches, and investigating from telemetry (Grafana via gcx or MCP).",
+      "category": "development"
+    },
+    {
+      "name": "vibe-design",
+      "source": "./plugins/vibe-design",
+      "description": "Design system skills: build and uplift from tokens and a registry, review, draw artboards and translate them, bootstrap a catalog outside the app.",
+      "category": "design"
+    },
+    {
+      "name": "vibe-mobile",
+      "source": "./plugins/vibe-mobile",
+      "description": "Skip (SwiftUI on Android) landmines, store screenshots per store and language, tag-driven releases.",
+      "category": "development"
+    },
+    {
+      "name": "vibe-housekeeping",
+      "source": "./plugins/vibe-housekeeping",
+      "description": "Clear build caches safely, roll up Dependabot PRs, consolidate PR stacks.",
+      "category": "productivity"
+    }
   ]
 }

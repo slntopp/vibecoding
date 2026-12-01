@@ -61,4 +61,4 @@ Skills live in plugins under `plugins/<name>/skills/<skill>/SKILL.md`, in the Ag
 
 ## catalog.json
 
-`bin/vibe catalog` writes every module (with file contents and fragments), every profile and every skill into `catalog.json`. The website reads it. CI fails if it is stale.
+`bin/vibe catalog` (`lib/vibe.mjs`, Node 18+, no dependencies) writes every module (with file contents and fragments), every profile and every skill into `catalog.json`. The website reads it. CI fails if it is stale.

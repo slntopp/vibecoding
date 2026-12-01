@@ -7,19 +7,23 @@ description: Read-only check of how ready a repo (or a set of sibling repos) is 
 
 ## Find the tool
 
+`vibe` below means the vibecoding CLI (Node 18+, no dependencies). In Claude Code it ships with this plugin:
+
 ```sh
-VIBE="${CLAUDE_PLUGIN_ROOT}/bin/vibe"
-[ -x "$VIBE" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }
-"$VIBE" list
+node "${CLAUDE_PLUGIN_ROOT}/bin/vibe.mjs" list
 ```
 
-Outside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.
+Where that path does not exist (skills installed with `npx skills`, Codex, Cursor), run it from GitHub instead:
+
+```sh
+npx -y github:slntopp/vibecoding list
+```
 
 Read-only. Change nothing.
 
 ## Checks
 
-Run `"$VIBE" lint .`, then check each row and mark **ok**, **thin** or **missing**, with the evidence (path, line count, command output).
+Run `vibe lint .`, then check each row and mark **ok**, **thin** or **missing**, with the evidence (path, line count, command output).
 
 | Area | Check |
 |---|---|
@@ -44,7 +48,7 @@ For a multi-repo product, run it per repo and add: is there an org repo with a m
 3. The command:
 
 ```sh
-"$VIBE" plan --profile <p> --modules <a,b> --target .
+vibe plan --profile <p> --modules <a,b> --target .
 ```
 
 and whether it is a **bootstrap** (little agent docs) or an **adopt** (sprawled docs).

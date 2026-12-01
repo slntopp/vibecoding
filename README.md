@@ -24,12 +24,11 @@ Add `vibe-ops`, `vibe-design`, `vibe-mobile` or `vibe-housekeeping` the same way
 npx skills add slntopp/vibecoding
 ```
 
-**No agent**, just the files:
+**No agent**, just the files (Node 18+, nothing to install):
 
 ```sh
-git clone --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding
-~/.cache/vibecoding/bin/vibe plan --profile worker-service --target .
-~/.cache/vibecoding/bin/vibe apply --profile worker-service --target .
+npx -y github:slntopp/vibecoding plan --profile worker-service
+npx -y github:slntopp/vibecoding apply --profile worker-service
 ```
 
 ## What is in it
@@ -38,7 +37,7 @@ git clone --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding
 |---|---|
 | **core** | `core`: AGENTS.md as a short index and rulebook, CLAUDE.md importing it, status and decisions pages, a line budget. `working-agreement`: user-level rules for how agents behave on your machine and your CI. |
 | **layout** | `monorepo`: one short AGENTS.md per area. `org-repo` and `member-repo`: a hub for a product split across many repos, and the pointer each repo carries. |
-| **practice** | `ops-docs`: RFCs, ADRs, runbooks, incidents, roadmaps, guides, handovers. `migration`: strangler states, replay and shadow gates, parity, status board. `release-mobile`: releases from a tag. `housekeeping`: chores as skills. |
+| **practice** | `observability`: where every signal lives, agent access through `gcx` or a Grafana MCP, dashboards as code, a bridge Worker for data Grafana cannot reach. `ops-docs`: RFCs, ADRs, runbooks, incidents, roadmaps, guides, handovers. `migration`: strangler states, replay and shadow gates, parity, status board. `release-mobile`: releases from a tag. `housekeeping`: chores as skills. |
 | **stack** | `skip-app`, `cf-worker`, `go-service`, `nuxt-web`. |
 | **design** | `design-system`: principles, tokens, a component registry, heuristics, artboards and a catalog rendered outside the app. |
 | **ci** | `ci-github`: PR title check, grouped Dependabot, a PR template that asks what was checked. |
@@ -48,7 +47,7 @@ Profiles bundle them: `minimal`, `skip-app`, `web-app`, `worker-service`, `go-se
 Skills, by plugin:
 
 - **vibecoding**: `bootstrap`, `adopt`, `audit`
-- **vibe-ops**: `rfc`, `runbook`, `incident`, `handover`, `migration`
+- **vibe-ops**: `rfc`, `runbook`, `incident`, `handover`, `migration`, `investigate`
 - **vibe-design**: `design`, `design-qa`, `artboard`, `catalog`
 - **vibe-mobile**: `skip-landmines`, `store-screenshots`, `release`
 - **vibe-housekeeping**: `clear-caches`, `dependabot-rollup`, `pr-consolidate`
@@ -61,13 +60,14 @@ Skills, by plugin:
 4. **Docs are dated or they are not trusted.** Every RFC, runbook and incident opens with a status line and a date. State lives in one status page, updated in the PR that changes it.
 5. **Lessons become checklist lines.** The story of an incident goes into `docs/incidents/`; the rule it taught becomes one line in the landmines checklist.
 6. **A design system an agent can use** is a vocabulary it can look up: tokens in one file, a registry of components, and a catalog it can open, outside the app.
-7. **Shared knowledge is a shared skill.** Framework traps that three repos need are one skill, not three copies drifting apart.
+7. **Ask the telemetry first.** An agent that can query logs and metrics read-only answers "since when, for how many" with evidence instead of guessing from code.
+8. **Shared knowledge is a shared skill.** Framework traps that three repos need are one skill, not three copies drifting apart.
 
 More in [docs/ideas.md](docs/ideas.md). The module format is in [docs/schema.md](docs/schema.md).
 
 ## Contributing a module
 
-`modules/<id>/module.json`, its `files/`, and an optional `agents.md` fragment. Skills go in a plugin under `plugins/`. Run `bin/vibe catalog` and commit `catalog.json`. CI checks both.
+`modules/<id>/module.json`, its `files/`, and an optional `agents.md` fragment. Skills go in a plugin under `plugins/`. Run `bin/vibe catalog` and commit `catalog.json`; `node scripts/check.mjs` is what CI runs.
 
 ## License
 

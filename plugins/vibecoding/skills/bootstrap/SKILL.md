@@ -8,13 +8,17 @@ argument-hint: "[profile] [--modules a,b] [--set key=value]"
 
 ## Find the tool
 
+`vibe` below means the vibecoding CLI (Node 18+, no dependencies). In Claude Code it ships with this plugin:
+
 ```sh
-VIBE="${CLAUDE_PLUGIN_ROOT}/bin/vibe"
-[ -x "$VIBE" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }
-"$VIBE" list
+node "${CLAUDE_PLUGIN_ROOT}/bin/vibe.mjs" list
 ```
 
-Outside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.
+Where that path does not exist (skills installed with `npx skills`, Codex, Cursor), run it from GitHub instead:
+
+```sh
+npx -y github:slntopp/vibecoding list
+```
 
 ## 1. Look before asking
 
@@ -31,13 +35,13 @@ One message: the profile, the modules with a reason each, and the params you inf
 ## 3. Plan, then apply
 
 ```sh
-"$VIBE" plan --profile <p> --modules <extra> --set project_name=… --set pitch="…" --target .
+vibe plan --profile <p> --modules <extra> --set project_name=… --set pitch="…" --target .
 ```
 
 Show the plan. On a yes:
 
 ```sh
-"$VIBE" apply … --target .
+vibe apply … --target .
 ```
 
 Files that already exist are not overwritten; proposals land in `.vibecoding/proposed/`. Merge them by hand with judgment (keep the project's text, add the missing parts), then delete `.vibecoding/proposed/`. Keep `.vibecoding/manifest.json`: audit and future updates read it.
@@ -52,7 +56,7 @@ Files that already exist are not overwritten; proposals land in `.vibecoding/pro
 
 ## 5. Finish
 
-- `"$VIBE" lint .` must pass.
+- `vibe lint .` must pass.
 - `.claude/settings.json` registers the marketplace and enables the plugins these modules use. Tell the user teammates install them with `/plugin install <name>@vibecoding` (Claude Code) or `npx skills add slntopp/vibecoding` (other agents).
-- The working agreement is user-level. Offer, do not force: `"$VIBE" apply --modules working-agreement --user --set ram_gb=…`.
+- The working agreement is user-level. Offer, do not force: `vibe apply --modules working-agreement --user --set ram_gb=…`.
 - Do not commit unless asked. If asked: one branch, one commit, one PR, titled by the repo's convention.

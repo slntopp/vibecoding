@@ -1,0 +1,21 @@
+{
+  "id": "observability",
+  "title": "Observability an agent can query (Grafana, gcx, MCP)",
+  "summary": "A map of where every signal lives, agent access through the gcx CLI or a Grafana MCP server, dashboards as code, and a small read-only bridge Worker for data Grafana cannot reach, so an agent answers \"is it broken, since when, for how many\" from telemetry instead of guessing from code.",
+  "kind": "practice",
+  "fits": ["backend", "web", "mobile", "infra"],
+  "layouts": ["single", "monorepo", "multi-repo"],
+  "requires": ["core"],
+  "plugin": "vibe-ops",
+  "params": [
+    {"id": "docs_root", "ask": "Where docs live", "default": "docs"},
+    {"id": "grafana_url", "ask": "Grafana URL", "default": "https://<stack>.grafana.net"}
+  ],
+  "files": [
+    {"from": "files/docs/observability.md", "to": "{{docs_root}}/observability.md"},
+    {"from": "files/dashboards/README.md", "to": "dashboards/README.md"},
+    {"from": "files/mcp.json", "to": ".mcp.json"}
+  ],
+  "agents": "agents.md",
+  "skills": ["vibe-ops:investigate", "vibe-ops:incident"]
+}

@@ -8,13 +8,17 @@ argument-hint: "[--dry-run]"
 
 ## Find the tool
 
+`vibe` below means the vibecoding CLI (Node 18+, no dependencies). In Claude Code it ships with this plugin:
+
 ```sh
-VIBE="${CLAUDE_PLUGIN_ROOT}/bin/vibe"
-[ -x "$VIBE" ] || { git -C ~/.cache/vibecoding pull -q 2>/dev/null || git clone -q --depth 1 https://github.com/slntopp/vibecoding ~/.cache/vibecoding; VIBE=~/.cache/vibecoding/bin/vibe; }
-"$VIBE" list
+node "${CLAUDE_PLUGIN_ROOT}/bin/vibe.mjs" list
 ```
 
-Outside Claude Code (Codex, Cursor) use the clone path. `vibe` needs only python3.
+Where that path does not exist (skills installed with `npx skills`, Codex, Cursor), run it from GitHub instead:
+
+```sh
+npx -y github:slntopp/vibecoding list
+```
 
 The goal is **moving, not rewriting.** Every line in the old file was paid for once; it goes somewhere an agent can still find it. The new `AGENTS.md` is the index that says where.
 
@@ -23,7 +27,7 @@ The goal is **moving, not rewriting.** Every line in the old file was paid for o
 Run `vibecoding:audit` first, or at least:
 
 ```sh
-"$VIBE" lint .
+vibe lint .
 grep -n '^## \|^### ' CLAUDE.md | head -100
 ```
 
@@ -49,7 +53,7 @@ Show the map and the proposed `AGENTS.md` outline. **Wait for a yes.** Sections 
 
 ## 3. Move
 
-- On a branch. Apply the modules first (`"$VIBE" apply … --target .`); merge `.vibecoding/proposed/` into the existing files.
+- On a branch. Apply the modules first (`vibe apply … --target .`); merge `.vibecoding/proposed/` into the existing files.
 - Move text verbatim with its headings. Fix only relative links and section numbers that moved. Add a status line with today's date to each new doc.
 - `AGENTS.md`: the core skeleton, filled with the rules, landmines, open decisions, and a **Where things live** table that points at every new file. Stay inside the budget.
 - `CLAUDE.md`: `@AGENTS.md` plus only Claude-specific notes.
@@ -59,18 +63,20 @@ Show the map and the proposed `AGENTS.md` outline. **Wait for a yes.** Sections 
 
 ```sh
 git show HEAD:CLAUDE.md > /tmp/old-claude.md
-python3 - <<'PY'
-import pathlib, subprocess
-old = [l.strip() for l in open('/tmp/old-claude.md') if len(l.strip()) > 20]
-files = subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '*.md'], text=True).split()
-new = '\n'.join(pathlib.Path(f).read_text() for f in files if pathlib.Path(f).exists())
-missing = [l for l in old if l not in new]
-print(f'{len(old) - len(missing)}/{len(old)} lines found'); print('\n'.join(missing[:50]))
-PY
+node --input-type=module - <<'JS'
+import fs from 'node:fs'
+import { execSync } from 'node:child_process'
+const old = fs.readFileSync('/tmp/old-claude.md', 'utf8').split('\n').map(l => l.trim()).filter(l => l.length > 20)
+const files = execSync('git ls-files -co --exclude-standard "*.md"', { encoding: 'utf8' }).split('\n').filter(f => f && fs.existsSync(f))
+const now = files.map(f => fs.readFileSync(f, 'utf8')).join('\n')
+const missing = old.filter(l => !now.includes(l))
+console.log(`${old.length - missing.length}/${old.length} lines found`)
+console.log(missing.slice(0, 50).join('\n'))
+JS
 ```
 
 Every missing line is either moved with edits (say where) or dropped on purpose (list it, with the reason, for the user to confirm).
 
 ## 5. Finish
 
-`"$VIBE" lint .` passes. The report: old size → new `AGENTS.md` size, the move map, dropped lines, and what the user should check. Commit and open a PR only when asked.
+`vibe lint .` passes. The report: old size → new `AGENTS.md` size, the move map, dropped lines, and what the user should check. Commit and open a PR only when asked.

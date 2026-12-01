@@ -1,0 +1,15 @@
+{
+  "name": "vibecoding",
+  "version": "0.2.0",
+  "description": "Modules, templates and skills that make a repo ready for coding agents.",
+  "type": "module",
+  "bin": { "vibe": "bin/vibe.mjs" },
+  "files": ["bin", "lib", "modules", "profiles", "plugins", "catalog.json"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "catalog": "node bin/vibe.mjs catalog",
+    "check": "node scripts/check.mjs"
+  },
+  "repository": "github:slntopp/vibecoding",
+  "license": "MIT"
+}

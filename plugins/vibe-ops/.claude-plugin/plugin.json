@@ -1,8 +1,10 @@
 {
   "name": "vibe-ops",
-  "description": "The quasi-SRE layer: write RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, and plan migrations that move units through states behind switches.",
-  "version": "0.1.0",
-  "author": {"name": "slntopp"},
+  "description": "RFCs and ADRs, runbooks with rollback, incident write-ups, handovers, migrations behind switches, and investigating from telemetry (Grafana via gcx or MCP).",
+  "version": "0.2.0",
+  "author": {
+    "name": "slntopp"
+  },
   "homepage": "https://github.com/slntopp/vibecoding",
   "license": "MIT"
 }

@@ -28,6 +28,10 @@ Moving a Django platform to Go and a messaging channel from a VM to Workers, bot
 
 The design systems that worked had principles the agent could cite when pushing back, tokens in one file, and a list of what agents reflexively get wrong that grows every time someone corrects one. The gap was the catalog: every app had an in-app gallery behind a developer menu, which nobody browses and no agent can open. So the module asks for a registry of components and a catalog rendered from it outside the app, for any stack, plus artboards: explorations drawn with an agent using the real tokens and component names, so translating one to code is a mapping and not a reinvention.
 
+## Ask the telemetry first
+
+The fastest investigations started from logs and metrics, not from code: when did it start, for how many, what changed at that minute. Agents can do that read-only through Grafana's CLI (`gcx`) or an MCP server, if the repo says where each signal lives and which sources are sampled. Data Grafana cannot reach (an edge database) gets a small read-only bridge Worker with an allowlist, instead of a copy. That is `modules/observability` and `vibe-ops:investigate`.
+
 ## Shared knowledge is a shared skill
 
 The same cache-clearing skill existed in two repos and had drifted. The Skip platform rules existed in three CLAUDE.md files. Knowledge that more than one repo needs is a skill, installed from one place and updated in one place.

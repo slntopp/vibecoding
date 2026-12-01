@@ -1,12 +1,92 @@
 {
   "profiles": [
-    {"id": "minimal", "title": "Any repo, minimal", "summary": "Just the core: a short AGENTS.md, CLAUDE.md importing it, status and decisions pages.", "modules": ["core"]},
-    {"id": "skip-app", "title": "Skip app (iOS + Android)", "summary": "A SwiftUI app shipped to Android with Skip, with a design system, catalog and tag-driven releases.", "modules": ["core", "skip-app", "design-system", "release-mobile", "ci-github", "housekeeping"]},
-    {"id": "web-app", "title": "Web app", "summary": "A web front end, possibly changed by non-developers through an agent, with a design system and catalog.", "modules": ["core", "nuxt-web", "design-system", "ci-github"]},
-    {"id": "worker-service", "title": "Cloudflare Workers backend", "summary": "A Workers backend with ops docs.", "modules": ["core", "cf-worker", "ops-docs", "ci-github"]},
-    {"id": "go-service", "title": "Go service on Kubernetes", "summary": "A Go backend with ops docs, behind flags in chart values.", "modules": ["core", "go-service", "ops-docs", "ci-github"]},
-    {"id": "migration", "title": "Service under migration", "summary": "Any backend being rewritten or moved while it serves: strangler states, parity, cutover runbooks.", "modules": ["core", "ops-docs", "migration", "ci-github"]},
-    {"id": "org-hub", "title": "Org repo for a multi-repo product", "summary": "The hub repo: map of repos, roadmaps, RFCs, runbooks, incidents.", "modules": ["core", "ops-docs", "org-repo"]},
-    {"id": "member", "title": "Repo in a multi-repo product", "summary": "A repo that points its agents at the org repo.", "modules": ["core", "member-repo", "ci-github"]}
+    {
+      "id": "minimal",
+      "title": "Any repo, minimal",
+      "summary": "Just the core: a short AGENTS.md, CLAUDE.md importing it, status and decisions pages.",
+      "modules": [
+        "core"
+      ]
+    },
+    {
+      "id": "skip-app",
+      "title": "Skip app (iOS + Android)",
+      "summary": "A SwiftUI app shipped to Android with Skip, with a design system, catalog and tag-driven releases.",
+      "modules": [
+        "core",
+        "skip-app",
+        "design-system",
+        "release-mobile",
+        "ci-github",
+        "housekeeping"
+      ]
+    },
+    {
+      "id": "web-app",
+      "title": "Web app",
+      "summary": "A web front end, possibly changed by non-developers through an agent, with a design system and catalog.",
+      "modules": [
+        "core",
+        "nuxt-web",
+        "design-system",
+        "ci-github"
+      ]
+    },
+    {
+      "id": "worker-service",
+      "title": "Cloudflare Workers backend",
+      "summary": "A Workers backend with ops docs.",
+      "modules": [
+        "core",
+        "cf-worker",
+        "ops-docs",
+        "observability",
+        "ci-github"
+      ]
+    },
+    {
+      "id": "go-service",
+      "title": "Go service on Kubernetes",
+      "summary": "A Go backend with ops docs, behind flags in chart values.",
+      "modules": [
+        "core",
+        "go-service",
+        "ops-docs",
+        "observability",
+        "ci-github"
+      ]
+    },
+    {
+      "id": "migration",
+      "title": "Service under migration",
+      "summary": "Any backend being rewritten or moved while it serves: strangler states, parity, cutover runbooks.",
+      "modules": [
+        "core",
+        "ops-docs",
+        "observability",
+        "migration",
+        "ci-github"
+      ]
+    },
+    {
+      "id": "org-hub",
+      "title": "Org repo for a multi-repo product",
+      "summary": "The hub repo: map of repos, roadmaps, RFCs, runbooks, incidents.",
+      "modules": [
+        "core",
+        "ops-docs",
+        "org-repo"
+      ]
+    },
+    {
+      "id": "member",
+      "title": "Repo in a multi-repo product",
+      "summary": "A repo that points its agents at the org repo.",
+      "modules": [
+        "core",
+        "member-repo",
+        "ci-github"
+      ]
+    }
   ]
 }
